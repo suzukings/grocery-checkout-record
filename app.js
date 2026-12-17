@@ -678,8 +678,8 @@
   }
 
   function renderImportHints() {
-    byId('ocr-note').textContent = window.ReceiptInput.imageTextAvailable()
-      ? t('対応ブラウザの画像読み取りを試せます。読み取り結果は確認してから使います。', 'Supported browsers can extract text from a photo. Review the extracted text before using it.')
+    byId('ocr-note').textContent = window.MobileOCR || window.ReceiptInput.imageTextAvailable()
+      ? t('写真を端末内で読み取ります。初回は認識データを読み込むため通信が必要な場合があります。', 'Photo recognition runs on your device. The first scan may need a connection to load the recognition data.')
       : t('写真を選んだあと、端末の写真アプリなどで文字をコピーするか、この画面で手入力できます。', 'After choosing a photo, copy its text from your device’s Photos app or enter the details manually.');
     byId('import-status').textContent = importNotice ? t(...importNotice) : '';
   }
@@ -697,14 +697,16 @@
     const preview = byId('image-preview');
     preview.src = photoUrl;
     preview.hidden = false;
-    if (!window.ReceiptInput.imageTextAvailable()) {
+    if (!window.MobileOCR && !window.ReceiptInput.imageTextAvailable()) {
       setImportNotice('写真を表示しました。写真の文字をコピーして貼り付けるか、金額を手入力できます。',
         'Photo ready. Paste the receipt text or enter the amounts manually.');
       return;
     }
     setImportNotice('画像の文字を読み取っています。', 'Reading the receipt photo…');
     try {
-      const extracted = await window.ReceiptInput.extractImage(file, i18n.locale);
+      const extracted = window.MobileOCR
+        ? await window.MobileOCR.readImage(file, {language: i18n.locale})
+        : await window.ReceiptInput.extractImage(file, i18n.locale);
       if (version !== imageVersion) return;
       if (!byId('receipt-input').value.trim()) byId('receipt-input').value = extracted;
       setImportNotice('読み取り結果を元のレシートと確認してください。', 'Check the extracted text against the original receipt.');
@@ -844,6 +846,43 @@
     summary.setAttribute('tabindex', '-1');
     summary.focus();
   });
+
+  window.CheckoutEvidenceContext = () => ({
+    id: current.id,
+    store: storeLabel(current.store, current.sample, current.storeEn),
+    total: current.auditInput.printedTotal,
+    sample: current.sample,
+    items: current.items.map(item => {
+      const name = sampleText(item.name);
+      return {name, aliases: name === item.name ? [] : [item.name], qty: item.qty, amount: item.amount};
+    }),
+  });
+
+  window.CheckoutEvidenceLoadSample = () => {
+    activateSample({
+      id: 'store-video-demo',
+      store: 'スーパーの買い物サンプル',
+      storeEn: 'Supermarket demo',
+      lane: '有人レジ',
+      laneEn: 'Staffed checkout',
+      description: '皿2枚とヨーグルト2個。値札と客側画面の見込みを、会計時に50円引かれたレシートと照合します。',
+      descriptionEn: 'Two plates and two yogurts. Compare shelf prices and the customer display with the receipt after a ¥50 checkout discount.',
+      english: {'皿': 'Plate', 'ヨーグルト': 'Yogurt', 'ヨーグルト2点で50円引き': '¥50 off two yogurts'},
+      items: [
+        {name: '皿', qty: 2, amount: 660, category: 'other', atHome: null},
+        {name: 'ヨーグルト', qty: 2, amount: 320, category: 'food', atHome: null},
+      ],
+      auditInput: {
+        subtotal: 980, printedTotal: 930, externalTax: 0,
+        discounts: [{label: 'ヨーグルト2点で50円引き', kind: 'group', amount: 50, via: 'printed', target: 'ヨーグルト'}],
+        expected: [],
+        tender: {cashPrinted: 1000, changePrinted: 70, cashActual: null, changeActual: null,
+          voucherFace: 0, voucherApplied: 0, otherApplied: 0, voucherPolicy: 'unknown'},
+        budget: {monthLimit: 45000, monthSpent: 32150, yearLimit: 540000, yearSpent: 472400, foodAmount: 270},
+      },
+    }, true);
+  };
+
   select(options[0].id);
   updateLanguage();
 })();
