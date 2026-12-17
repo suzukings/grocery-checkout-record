@@ -196,3 +196,13 @@
 @media(max-width:370px){.cash-retake .btn {flex:auto;}}
 .cash-result-badge {position:absolute;bottom:2%;left:50%;transform:translateX(-50%);border-radius:.5rem;padding:.32rem .65rem;color:#163029;background:#d8f27f;pointer-events:none;white-space:nowrap;font-size:.9rem;}
 .cash-jump {color:var(--ok);background:var(--ok-fill);border:none;min-height:44px;font-size:.92rem; font-weight:700;border-radius:.6rem;}
+.ap-panel {min-width:0;grid-column:1/-1;border-top:1px solid var(--line);padding-top:17px;scroll-margin-top:95px}
+.ap-heading {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.ap-heading h3 {font-size:clamp(17px,3vw,22px)}
+.ap-heading small {font-weight:650;color:var(--ok);font-size:12px}
+.ap-portraits {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.ap-portraits canvas {display:block;width:100%;border-radius:6px;box-shadow:0 3px 9px #18382822}
+.ap-portraits span {display:block;text-align:center;font-size:14px;font-weight:600;margin-top:7px}
+.ap-panel .actions {margin-top:12px}
+.ap-motion canvas {display:block;width:min(100%,350px);margin:auto;border-radius:10px}
+@media(max-width:550px){.ap-portraits{gap:6px}.ap-portraits span{font-size:11px;line-height:1.4}.ap-panel .actions button{flex:1 1 100%;font-size:15px}}
