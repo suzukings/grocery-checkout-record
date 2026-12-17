@@ -8,6 +8,8 @@
   <title>買い物レコード｜会計チェック</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./cash-check.css">
+  <link rel="stylesheet" href="./evidence-check.css">
+  <link rel="stylesheet" href="./checkout-story.css">
 </head>
 <body>
   <header class="site-header">
@@ -28,6 +30,7 @@
         <p class="eyebrow">買い物の記録と会計チェック</p>
         <h1 id="main-title">会計を、自分で確かめる。</h1>
         <p>値引き・お釣り・商品登録を照合。確認した買い物を、在庫と食費に記録できます。</p>
+        <div class="actions"><button class="btn btn-primary" id="open-evidence" type="button">値札・レジ画面を読み取る</button><a class="btn btn-secondary" href="#checkout-story">買い物のデモ動画を見る</a></div>
       </div>
       <div class="hero-meta" id="record-count" aria-live="polite"></div>
     </section>
@@ -111,6 +114,7 @@
         </details>
       </aside>
     </div>
+    <section class="story-section" id="checkout-story" data-media="./checkout-story-media.js"></section>
   </main>
   <footer class="site-footer"><div class="shell">体験版｜取り込んだ画像はこのアプリから送信されません。記録はこのブラウザに保存されます。</div></footer>
 
@@ -152,15 +156,23 @@
     <div class="dialog-head"><h2 id="cash-title">お釣りを数える</h2><button class="btn btn-secondary" type="button" data-close="cash-dialog">閉じる</button></div>
     <div class="dialog-content" id="cash-body"></div>
   </dialog>
+  <dialog class="import-dialog evidence-dialog" id="evidence-dialog" aria-labelledby="evidence-title">
+    <div class="dialog-head"><h2 id="evidence-title">値札・レジ画面とレシートを照合</h2><button class="btn btn-secondary" type="button" data-close="evidence-dialog">閉じる</button></div>
+    <div class="dialog-content" id="evidence-body"></div>
+  </dialog>
   <script src="./checkout.js" defer></script>
   <script src="./scenarios.js" defer></script>
   <script src="./scenarios-en.js" defer></script>
   <script src="./receipt-input.js" defer></script>
-  <script src="./i18n.js" defer></script>
-  <script src="./app.js" defer></script>
+  <script src="./i18n.js?v=1" defer></script>
+  <script src="./mobile-ocr.js" defer></script>
+  <script src="./app.js?v=1" defer></script>
   <script src="./register-modes.js" defer></script>
   <script src="./register-simulator.js" defer></script>
   <script src="./cash-vision.js" defer></script>
   <script src="./cash-check.js" defer></script>
+  <script src="./retail-evidence.js" defer></script>
+  <script src="./evidence-check.js" defer></script>
+  <script src="./checkout-story.js" defer></script>
 </body>
 </html>
