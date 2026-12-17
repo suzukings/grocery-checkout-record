@@ -200,6 +200,12 @@
     return current.items.reduce((sum, item) => sum + item.amount, 0) - current.auditInput.subtotal;
   }
 
+  function canExportReceipt(result, itemDelta) {
+    return current.confirmed && result.receiptDelta === 0 && itemDelta === 0
+      && current.items.every(({name, qty, amount}) => typeof name === 'string' && name.trim()
+        && Number.isSafeInteger(qty) && qty > 0 && Number.isSafeInteger(amount) && amount >= 0);
+  }
+
   function voucherDiff() {
     const printed = current.auditInput.tender.voucherApplied;
     return current.voucherConfirmed === null || printed === null ? null : printed - current.voucherConfirmed;
@@ -227,6 +233,12 @@
     const recorded = activeRecord();
     const quantities = quantityDiffs();
     const itemDelta = receiptItemDelta();
+    const exportButton = byId('open-export');
+    if (exportButton) {
+      const available = canExportReceipt(result, itemDelta);
+      exportButton.disabled = !available;
+      byId('export-availability').hidden = available;
+    }
     const voucherDelta = voucherDiff();
     const issue = Number.isSafeInteger(result.receiptDelta) && result.receiptDelta !== 0
       || Number.isSafeInteger(itemDelta) && itemDelta !== 0 || (voucherDelta ?? 0) !== 0
@@ -857,6 +869,25 @@
       return {name, aliases: name === item.name ? [] : [item.name], qty: item.qty, amount: item.amount};
     }),
   });
+
+  window.CheckoutExportContext = () => {
+    const result = compute();
+    if (!canExportReceipt(result, receiptItemDelta())) return null;
+    const {subtotal, externalTax, printedTotal} = current.auditInput;
+    return {
+      id: current.id,
+      sample: current.sample,
+      locale: i18n.locale,
+      title: current.sample ? t('会計集計（サンプル）', 'Checkout summary (sample)') : t('会計集計', 'Checkout summary'),
+      store: storeLabel(current.store, current.sample, current.storeEn),
+      date: current.date,
+      items: current.items.map(({name, qty, amount}) => ({name: sampleText(name), qty, amount})),
+      subtotal,
+      discountTotal: result.discountTotal,
+      externalTax,
+      total: printedTotal,
+    };
+  };
 
   window.CheckoutEvidenceLoadSample = () => {
     activateSample({
