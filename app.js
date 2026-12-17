@@ -213,6 +213,14 @@
     return t('差 ', 'Difference ') + differenceLabel(delta);
   }
 
+  function changeCountSummary(counts) {
+    return Object.entries(counts)
+      .filter(([, count]) => count > 0)
+      .sort(([left], [right]) => Number(right) - Number(left))
+      .map(([denomination, count]) => money(Number(denomination)) + ' × ' + formatted(count))
+      .join(t(' ／ ', ' / '));
+  }
+
   function render({receipt = true} = {}) {
     const result = compute();
     const input = current.auditInput;
@@ -272,8 +280,23 @@
     if (result.cashTenderDelta) statusLine(checks, t('現金のお預かり', 'Cash tendered'), t(`印字 ${money(input.tender.cashPrinted)} ／ 渡した額 ${money(input.tender.cashActual)}`, `Printed ${money(input.tender.cashPrinted)} / handed over ${money(input.tender.cashActual)}`), displayedDifference(result.cashTenderDelta), 'warning');
     if (result.printedChangeDelta) statusLine(checks, t('印字のお釣り', 'Printed change'), t(`レシート記載 ${money(input.tender.changePrinted)}。印字上の支払いと比較。`, `Printed change ${money(input.tender.changePrinted)}, checked against the printed payment details.`), displayedDifference(result.printedChangeDelta), 'warning');
     if (result.unpaidAmount > 0) statusLine(checks, t('支払額', 'Amount paid'), t('確認した現金と商品券等の合計がレシートの金額に届いていません。', 'The confirmed payment amounts fall short of the receipt total.'), t('不足 ', 'Short by ') + money(result.unpaidAmount), 'warning');
-    statusLine(checks, t('実際に受け取ったお釣り', 'Change actually received'), t(`計算上 ${money(result.calculatedChange)} ／ 受取 ${money(input.tender.changeActual)}`, `Expected ${money(result.calculatedChange)} / received ${money(input.tender.changeActual)}`),
-      result.handoffDelta === null ? t('受渡し未確認', 'Cash handoff unverified') : (result.handoffDelta ? displayedDifference(result.handoffDelta) : t('一致', 'Matches')), result.handoffDelta ? 'warning' : '');
+    const received = input.tender.changeActual;
+    if (received !== null) {
+      const printed = input.tender.changePrinted;
+      const delta = result.receiptHandoffDelta;
+      const breakdown = current.changeCounts ? changeCountSummary(current.changeCounts) : '';
+      statusLine(checks, t('実際のお釣りとレシートの照合', 'Counted change vs. receipt'),
+        t(`レシート ${money(printed)} ／ 受取 ${money(received)}`, `Printed ${money(printed)} / received ${money(received)}`)
+          + (breakdown ? t('。内訳 ', '. Breakdown: ') + breakdown : ''),
+        delta === null ? t('印字額を確認', 'Check printed amount')
+          : delta < 0 ? t(`${money(-delta)}不足`, `Short by ${money(-delta)}`)
+            : delta > 0 ? t(`${money(delta)}多い`, `${money(delta)} over`)
+              : t('一致', 'Matches'), delta ? 'warning' : '');
+    }
+    if (received === null || result.handoffDelta !== result.receiptHandoffDelta) {
+      statusLine(checks, t('支払いから計算したお釣り', 'Change calculated from payment'), t(`計算上 ${money(result.calculatedChange)} ／ 受取 ${money(received)}`, `Expected ${money(result.calculatedChange)} / received ${money(received)}`),
+        result.handoffDelta === null ? t('受渡し未確認', 'Cash handoff unverified') : (result.handoffDelta ? displayedDifference(result.handoffDelta) : t('一致', 'Matches')), result.handoffDelta ? 'warning' : '');
+    }
 
     const budget = byId('budget');
     budget.replaceChildren();
@@ -293,6 +316,8 @@
     button.disabled = Boolean(recorded) || !current.confirmed || result.receiptDelta !== 0
       || (itemDelta ?? 0) !== 0 || current.items.some(item => item.amount === null);
     byId('edit-button').disabled = Boolean(recorded);
+    const countChangeButton = byId('count-change');
+    if (countChangeButton) countChangeButton.disabled = Boolean(recorded);
     byId('undo-button').hidden = !recorded;
     byId('record-feedback').textContent = !persistent ? t('端末に保存できなかったため、この画面を閉じるまでの記録です。', 'The device could not save this record. It remains available until you close this page.')
       : recorded ? t('この会計と食品在庫を記録しました。', 'Purchase and grocery inventory saved.')
@@ -378,6 +403,7 @@
     change: ['印字釣銭', 'Printed change'],
     voucher: ['商品券の充当額', 'Voucher amount applied'],
     shortage: ['支払額の不足', 'Payment shortfall'],
+    receiptHandoff: ['レシートのお釣りとの差', 'Difference from printed change'],
   };
 
   function historyNote(note, sample, english) {
@@ -418,11 +444,14 @@
       })),
       discounts: copy(result.discounts),
       payment: {...input.tender, voucherConfirmed: current.voucherConfirmed},
+      changeCounts: current.changeCounts,
       notes: [
         ...result.expected.filter(offer => offer.status === 'difference').map(({label, delta, custom}) => ({type: 'offer', label, delta, custom})),
         ...quantityDiffs().map(({item, actual}) => ({type: 'quantity', name: item.name, qty: item.qty, actual})),
         ...[
-          {type: 'handoff', delta: result.handoffDelta}, {type: 'cash', delta: result.cashTenderDelta},
+          {type: 'receiptHandoff', delta: result.receiptHandoffDelta},
+          {type: 'handoff', delta: result.handoffDelta === result.receiptHandoffDelta ? null : result.handoffDelta},
+          {type: 'cash', delta: result.cashTenderDelta},
           {type: 'change', delta: result.printedChangeDelta}, {type: 'voucher', delta: voucherDiff()},
           {type: 'shortage', delta: -result.unpaidAmount},
         ].filter(note => note.delta),
@@ -442,6 +471,10 @@
       statusLine(body, storeLabel(record.store, record.sample, record.storeEn) + t('　', ' · ') + record.date,
         t(`食費 ${money(record.foodAmount)} ／ 値引き ${money(record.discountTotal)}`, `Groceries ${money(record.foodAmount)} / discounts ${money(record.discountTotal)}`), money(record.total));
       for (const note of record.notes) body.append(node('p', 'help', historyNote(note, record.sample, english)));
+      if (record.changeCounts) {
+        const count = changeCountSummary(record.changeCounts) || money(0);
+        body.append(node('p', 'help', t('お釣りの金種別内訳 ', 'Change breakdown: ') + count));
+      }
       if (record.items?.length || record.discounts?.length) {
         const detail = node('details', 'payment-editor');
         detail.append(node('summary', '', t('商品と値引きの明細', 'Items and discounts')));
@@ -737,10 +770,11 @@
   byId('add-discount').addEventListener('click', () => appendEditDiscount());
   byId('edit-form').addEventListener('submit', finishEdit);
   byId('payment-form').addEventListener('submit', event => event.preventDefault());
-  byId('payment-form').addEventListener('input', () => {
+  byId('payment-form').addEventListener('input', event => {
     const tender = current.auditInput.tender;
     tender.cashActual = positiveField(byId('cash-actual'));
     tender.changeActual = positiveField(byId('change-actual'));
+    if (event.target === byId('change-actual')) delete current.changeCounts;
     tender.voucherFace = positiveField(byId('voucher-face'));
     tender.voucherPolicy = byId('voucher-policy').value;
     current.voucherConfirmed = positiveField(byId('voucher-confirmed'));
@@ -786,6 +820,21 @@
   byId('language').addEventListener('change', event => {
     i18n.setLocale(event.target.value);
     updateLanguage();
+  });
+  window.addEventListener('checkout:change-counted', event => {
+    if (!current || activeRecord()) return;
+    const {change, counts} = event.detail ?? {};
+    const total = window.Checkout.countChange(counts);
+    if (total === null || total !== change || total > 999999999) return;
+    current.changeCounts = {...counts};
+    current.auditInput.tender.changeActual = total;
+    showValue(byId('change-actual'), total);
+    render({receipt: false});
+    requestAnimationFrame(() => {
+      const heading = byId('checks-title');
+      heading.setAttribute('tabindex', '-1');
+      heading.focus();
+    });
   });
   window.addEventListener('checkout:simulated', event => {
     const fixture = event.detail;
