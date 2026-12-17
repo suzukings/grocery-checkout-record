@@ -232,11 +232,13 @@
     edit.hidden = !reading?.text || (scene.id === 'receipt' ? typeof window.CheckoutReceiptImportReview !== 'function'
       : typeof window.CheckoutEvidence?.openReading !== 'function');
     if (reading && scene.id === 'change') {
-      const count = reading.candidates.length;
+      const {notes,coins:count} = window.CashVision.count(reading.candidates);
+      row(result, t('紙幣の候補', 'Possible notes'), t(`${notes}枚`, String(notes)));
       row(result, t('硬貨の候補', 'Possible coins'), t(`${count}枚`, String(count)));
       row(result, t('金種・金額', 'Denominations and total'), t('目視で確認', 'Confirm visually'));
       for (const candidate of reading.candidates) {
         const box = node('span', 'pov-candidate');
+        if (candidate.kind === 'note') box.style.borderRadius='5px';
         for (const [axis, property] of [['x', 'left'], ['y', 'top'], ['w', 'width'], ['h', 'height']]) {
           box.style[property] = `${candidate[axis] * 100}%`;
         }
@@ -309,11 +311,11 @@
     try {
       const pixels = captureFrame();
       if (id === 'change') {
-        const candidates = window.CashVision.detect(pixels).filter(candidate => candidate.kind === 'coin');
+        const candidates = window.CashVision.detect(pixels).filter(candidate => ['coin','note'].includes(candidate.kind));
         readings.set(id, {candidates, time});
         message = candidates.length
-          ? ['硬貨の候補を表示しました。金種は目視で確認してください。', 'Possible coins are marked. Confirm their denominations visually.']
-          : ['硬貨の候補を検出できませんでした。別のフレームをお試しください。', 'No possible coins were found. Try another frame.'];
+          ? ['紙幣・硬貨の候補を表示しました。金種は目視で確認してください。', 'Possible notes and coins are marked. Confirm their denominations visually.']
+          : ['紙幣・硬貨の候補を検出できませんでした。別のフレームをお試しください。', 'No possible notes or coins were found. Try another frame.'];
         return;
       }
       const text = (await window.MobileOCR.readImage(pixels, {
