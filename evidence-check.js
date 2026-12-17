@@ -534,10 +534,18 @@
     tabsFocus();
   }
 
+  function openReading(source, text) {
+    if (!Object.hasOwn(kinds, source) || typeof text !== 'string' || !text.trim()) return;
+    stop();
+    kind = source;
+    parseTexts([text], false);
+    open(source);
+  }
+
   opener.addEventListener('click', () => open());
   dialog.addEventListener('close', stop);
   document.getElementById('language')?.addEventListener('change', () => {
     if (dialog.open) render();
   });
-  window.CheckoutEvidence = Object.freeze({open, get comparison() { return comparison; }});
+  window.CheckoutEvidence = Object.freeze({open, openReading, get comparison() { return comparison; }});
 })();
