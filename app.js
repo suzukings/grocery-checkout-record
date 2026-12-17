@@ -268,6 +268,37 @@
     banner.textContent = issue ? t('差があります。該当の項目を確認してください。', 'A discrepancy was found. Check the highlighted details.')
       : pending ? t('確認できていない項目があります。', 'Some details still need to be verified.')
         : t('確認した範囲では、金額が一致しています。', 'The amounts checked so far match.');
+    let next = byId('audit-next');
+    if (!next) {
+      next = node('div','rd-next');
+      next.id='audit-next';
+      banner.after(next);
+    }
+    next.replaceChildren();
+    if(!recorded && (issue || pending)) {
+      const wrongOffer = result.expected.find(offer=>offer.status==='difference');
+      const editingNeeded = !current.confirmed || !!itemDelta || result.receiptDelta!==0;
+      const title=editingNeeded ? t('元の明細で単価・数量・値引き・合計を確認','Compare each item, discount and total with the original')
+        : quantities.length ? t('手元の個数を確認','Count the items in your bag')
+        : wrongOffer ? t('対象商品と値引き条件を確認','Verify discount eligibility')
+        : voucherDelta ? t('商品券の額面と充当額を照合','Check the applied voucher amount')
+        : t('現金と受け取ったお釣りを確認','Recount cash and change');
+      const action = node('button','btn btn-secondary',title);
+      action.type='button';
+      action.addEventListener('click',()=>{
+        if(editingNeeded) return byId('edit-button').click();
+        const dest = byId(quantities.length?'receipt':wrongOffer?'offer-details':'payment-details');
+        if(dest.tagName==='DETAILS')dest.open=true;
+        dest.scrollIntoView({block:'center'});
+        if(!wrongOffer&&!quantities.length)byId(voucherDelta?'voucher-confirmed':result.cashTenderDelta?'cash-actual':'change-actual').focus({preventScroll:true});
+      });
+      next.append(node('strong','',t('次の確認','Next step')), action);
+      if(issue)next.append(node('small','help',t('原本と手元の品物を見直し、差が残れば該当の明細を店員に提示してください。','Compare the original with your items. Show the cashier the affected line if the difference remains.')));
+    }
+    if(current.lastRevision) {
+      const old=current.lastRevision;
+      next.append(node('small','help',t('訂正前の合計 ','Previous total ')+money(old.total)+' → '+money(input.printedTotal)+t('　値引き ',' · Discount ')+money(old.discount)+' → '+money(result.discountTotal)));
+    }
     const checks = byId('checks');
     checks.replaceChildren();
     statusLine(checks, t('レシートの計算', 'Receipt calculation'), result.receiptDelta === null
@@ -605,6 +636,14 @@
   function renderEditNotice() {
     const warnings = editing.rawReceipt
       ? window.ReceiptInput.parseText(editing.rawReceipt, i18n.locale).warnings : editing.warnings;
+    let original=byId('edit-original');
+    if(!original) {
+      original=node('details','rd-history');original.id='edit-original';
+      byId('edit-notice').after(original);
+    }
+    original.hidden=!editing.rawReceipt;
+    original.replaceChildren();
+    if(editing.rawReceipt)original.append(node('summary','',t('最初の読み取りと見比べる','Compare with the original reading')),node('pre','',editing.rawReceipt));
     byId('edit-notice').textContent = editNotice ? t(...editNotice) : warnings.join(' ') || t('元のレシートと数字・商品名を照合してください。', 'Compare the amounts and item names with the original receipt.');
   }
 
@@ -624,6 +663,7 @@
       renderEditNotice();
       return;
     }
+    editing.lastRevision = {total:input.printedTotal,discount:input.discounts.reduce((sum,d)=>sum+(d.amount||0),0)};
     editing.store = values.store || '店舗名未確認';
     editing.date = values.date;
     editing.lane = values.lane;
