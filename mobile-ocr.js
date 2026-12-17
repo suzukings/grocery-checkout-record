@@ -142,7 +142,7 @@
         reportFailure = () => reject(errorFor(options, 'recognition'));
       });
       // Checkout text may be Japanese even when the rest of the app is in English.
-      const pendingWorker = tesseract.createWorker(options.digitsOnly ? ['eng'] : ['jpn', 'eng'], 1, {
+      const pendingWorker = tesseract.createWorker((options.digitsOnly || options.usReceipt) ? ['eng'] : ['jpn', 'eng'], 1, {
         workerPath: `${dist}/worker.min.js`,
         workerBlobURL: true,
         corePath,
