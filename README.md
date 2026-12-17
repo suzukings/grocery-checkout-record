@@ -6,11 +6,31 @@
 
 **English.** Shopping Record is a mobile web demo for comparing shelf labels and customer displays with receipts in Japanese yen. Try the first-person camera demo to scan frames from a recreated supermarket visit. Choose English or 日本語 in the header.
 
+## 釣り皿・精算機のお釣り
+
+[お釣りの検出を試す / Count cash](https://suzukings.github.io/grocery-checkout-record/#cash-counter)
+
+「釣り皿の動画」「精算機の動画」でカメラを使わずに試せます。見本の取引は会計チェックで選択中の取引とは別です。映像の解析結果はフレームごとに更新され、同じ紙幣を連続加算しません。
+
+| 見本 | 支払いと会計 | 目視で確認する内容 |
+| --- | --- | --- |
+| 釣り皿 | 3,000円 − 930円 | 千円札2枚、50円玉1枚、10円玉2枚で2,070円。10円玉を1枚除外すると10円不足 |
+| 精算機 | 2,000円 − 1,000円 | 紙幣が出切ってから千円札1枚で1,000円 |
+
+1. 自分の買い物は「レシートを取り込む」で印字内容を確認します。「自分のお釣りを数える」を開き、上部が対象のレシートであることを確認します。
+2. HTTPSで「ライブカメラを開始」を押すか、写真を撮る・写真を選ぶ・動画を選ぶのいずれかを使います。写真は20MB、動画は100MBまでです。カメラは音声を取得しません。
+3. 動画は「この画面で数える」で止めます。画像の番号と金種を確認し、必要なら修正・除外します。検出漏れは画像の該当箇所をタップするか手入力します。重なって隠れた紙幣は取り出して広げてください。
+4. 目視で確認したら「この金額をレシートと照合」を押します。複数回に分けて受け取るときは「この分を確定して次を数える」を押し、数えた現金を片付けて次の分だけを撮影します。誤って合算した場合は「直前の分を外す」で取り消せます。
+
+検出対象は輪郭が分かれた長方形・円形です。紙幣は1,000・2,000・5,000・10,000の読み取れた数字を候補にします。初回は文字認識モデルの通信が必要です。硬貨は色や穴で5・10・50円を推定できる場合があります。ほかの硬貨も金種の手動選択に対応します。重なり、排出途中、強い傾きや反射、模様のある背景、紙片や値札の混入で見落としや誤検出があり得ます。真贋や紙幣の束の厚みは判別しません。見本は生成画像を用いた再現動画で、実店舗の認識精度は未評価です。
+
+**English** Select either practice video or import your receipt, then choose **Count my change**. Use a live camera over HTTPS, a photo or a saved video. Freeze the frame and verify amounts. Spread stacked bills apart. Keep a reviewed batch only if more cash will be collected separately. Cameras and sample videos share the same local detector. Banknote OCR and coin colors give suggestions only.
+
 ## カメラ体験
 
 「カメラ体験を開く」を押し、棚の値札・セルフレジ・有人レジ・レシート・お釣りから場面を選びます。映像が止まったら「この画面を読み取る」を押すと、枠内の画素を端末内で処理します。レジ画面とレシートを読み取ると、両方で読めた金額を比較します。OCRの原文と明細候補を確認・修正できます。
 
-動画はAIで生成した写真調の素材に日本円の明細を組み込み、買い物客のスマホ視点を再現しています。お釣りでは画像上の硬貨候補を表示し、金種は目視で確認します。OCRモデルは初回に読み込みます。
+動画はAIで生成した写真調の素材に日本円の明細を組み込み、買い物客のスマホ視点を再現しています。お釣りでは画像上の硬貨と紙幣の候補を表示します。別の支払例は「釣り皿の動画」「精算機の動画」で試せます。OCRモデルは初回に読み込みます。
 
 ## 試せること
 
@@ -32,13 +52,19 @@ iPhone の Safari または Android の Chrome で公開デモを開き、「カ
 
 レシート下の「集計を保存・共有」で確認済みの明細を出力します。端末の共有メニューに AirDrop が表示されたら、共有先を選べます。直接共有できない形式はファイルに保存し、ファイルアプリから共有します。
 
-ソースを取得し、リポジトリのルートで `python3 -m http.server 8080` を実行して `http://localhost:8080` を開くと、同じデモを確認できます。`node --test retail-evidence.test.cjs` で照合処理を検証できます。
+ソースを取得し、リポジトリのルートで `python3 -m http.server 8080` を実行して `http://localhost:8080` を開くと、同じデモを確認できます。`node --test retail-evidence.test.cjs cash-vision.test.cjs` で照合処理を検証できます。
 
 ## データと検証範囲
 
 サンプルの店名・商品名は架空です。デモでは会計を処理・変更せず、利用者が確認した金額や差を記録します。写真とレシートテキストは外部に送信せず、ブラウザに保存する会計データは商品・金額・支払い内訳など確認後の情報です。ブラウザが端末内保存を許可しない場合、記録は画面を開いている間だけ保持します。
 
 レシート形式は店・レジ・支払い方法によって変わります。OCRや文字解析で確定できなかった値は未確認と表示します。レシートだけで当日の販促条件や現金の受渡しを知ることはできないため、値札・クーポンの条件と、渡した額・受け取った額を照合材料にします。税込食費の内訳が確定していない混合買い物では、確認した食費を入力してください。iOS・Androidのネイティブアプリ、POS連携、栄養の自動取得、家族同期は今後の検証範囲です。
+
+## 再現映像と実際の検出範囲
+
+実店舗での実写動画ではありません。写真調の生成素材を背景に、有人レジの明細を段階的に描画し、精算機の排出動作を再現しています。紙幣は「見本」と印字した練習用です。アプリが映像から切り出した画素を解析し、金種と枚数を候補として表示します。
+
+The clips are simulations with generated photographic backgrounds, staged register updates and a moving practice banknote. Detection runs on actual frames in the browser. It has not been validated against real checkouts.
 
 ## ファイル
 
@@ -48,4 +74,22 @@ iPhone の Safari または Android の Chrome で公開デモを開き、「カ
 - `checkout-story.js` は字幕・チャプター・再生操作、`make-story.py` は動画を再生成するソース。
 - `pov-checkout.js` と `pov-checkout.css` はスマホ視点での再生、映像フレームの取得と認識結果の表示。`make-pov.py` は写真調の素材からMP4を生成します。
 - `checkout-export.js`、`checkout-export-pdf.js`、`checkout-export-ui.js` が集計のファイル生成と保存・共有。
-- `pov-camera-1.js` から `pov-camera-4.js` に公開デモのMP4が含まれます。
+- `pov-checkout-media.js` に一人称のMP4、`checkout-story-media.js` に買い物体験のMP4が含まれます。
+- `cash-source.js` はライブカメラ・写真・動画の取得、`cash-vision.js` は画像解析、`cash-check.js` は目視確認と合算、`cash-media.js` は釣り皿と精算機のMP4です。
+
+## 動画の作成者 / Video credits
+
+作成者 **suzukings**　© 2026 suzukings
+
+4本のデモ映像はMP4の作成者、著作権表示、公開リポジトリのURLを保持しています。撮影者の氏名、位置情報、端末名は含めていません。これらの情報は利用者が取り込んだ写真や動画には追加されません。
+
+All four embedded MP4s credit **suzukings** and link to this repository. These fields describe the demo clips only. Your own photos and videos are never tagged.
+
+各ファイルのSHA-256は、配信用のJavaScriptから復元したMP4本体を対象としています。
+
+| 動画 / Video | SHA-256 |
+| --- | --- |
+| cash-slot.mp4 | `be6aad79a9011b326dd58a27148b5ef3cb7026ffaa32e0df8071bb84b2d00fcf` |
+| cash-tray.mp4 | `9a7229dabf627a185b2324aa84742a5d2a94fdb06a720bed5c4d95d8ed5d781d` |
+| pov-checkout.mp4 | `b6fc99a91f2a4e1ee2aacfeaf7ad35cafe3e499b14ee803d0f0cbad2ca2dabbb` |
+| shop-tour.mp4 | `44e3a8461209dcb8b739b8b8b3ef2ab0348b2e6c31e06f5e52f2675a68f56af8` |
