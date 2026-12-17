@@ -142,7 +142,7 @@
         reportFailure = () => reject(errorFor(options, 'recognition'));
       });
       // Checkout text may be Japanese even when the rest of the app is in English.
-      const pendingWorker = tesseract.createWorker(['jpn', 'eng'], 1, {
+      const pendingWorker = tesseract.createWorker(options.digitsOnly ? ['eng'] : ['jpn', 'eng'], 1, {
         workerPath: `${dist}/worker.min.js`,
         workerBlobURL: true,
         corePath,
@@ -161,7 +161,9 @@
       });
       try {
         worker = await bounded(Promise.race([pendingWorker, failure]), options, 60000, 'startup');
-        await bounded(Promise.race([worker.setParameters({ preserve_interword_spaces: '1' }), failure]), options, 10000, 'startup');
+        await bounded(Promise.race([worker.setParameters(options.digitsOnly
+          ? { tessedit_char_whitelist: '0123456789,', tessedit_pageseg_mode: '6' }
+          : { preserve_interword_spaces: '1' }), failure]), options, 10000, 'startup');
       } catch (error) {
         if (!worker) pendingWorker.then(created => created.terminate()).catch(() => {});
         if (error.name === 'AbortError') throw error;
@@ -320,5 +322,14 @@
     }
   }
 
-  root.MobileOCR = { readImage, readClip };
+  // One worker per capture keeps mixed stacks fast. Its digit-only settings
+  // never affect receipt, price-tag or register recognition.
+  function createNoteReader() {
+    const recognizer = createRecognizer();
+    return {
+      read: (canvas, options = {}) => recognizer.read(canvas, {...options, digitsOnly:true}),
+      close: () => recognizer.close(),
+    };
+  }
+  root.MobileOCR = { readImage, readClip, createNoteReader };
 })(globalThis);
