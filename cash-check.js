@@ -215,14 +215,20 @@
 
   async function readNotes(state,canvas) {
     const marks = state.marks.filter(m=>m.kind==='note');
-    if (!marks.length || !window.MobileOCR || marks.length>10) return;
+    if (!marks.length || !window.MobileOCR) return;
+    if (marks.length>10) {
+      photoNote(t('紙幣の候補が11枚以上あります。10枚以下ずつ広げて撮り直し、確認済みの分は片付けてから次を数えてください。','More than 10 possible notes. Spread up to 10 at a time, confirm each batch and put it aside before counting more.'));
+      return;
+    }
+    const ocr=window.MobileOCR.createNoteReader?.();
     const reader = new AbortController();
     state.reader=reader;
     photoNote(t('紙幣の数字を確認中です。金種は手動でも選べます。','Reading note numerals. You can also choose the denominations.'));
     try {
       for (const mark of marks) {
         if (mark.ignored || mark.edited) continue;
-        const text = await window.MobileOCR.readImage(CashVision.noteCorners(canvas,mark), {
+        const read=ocr ? ocr.read : window.MobileOCR.readImage;
+        const text = await read(CashVision.noteCorners(canvas,mark), {
           language:I18n.locale, signal:reader.signal,
         });
         if (state!==session || reader.signal.aborted) return;
@@ -237,9 +243,11 @@
           countsChanged();
         }
       }
-      photoNote(t('紙幣の数字と硬貨の金種を確認してください。抜けた分は画像をタップして追加できます。','Verify each banknote and coin. Tap the image to add any missed cash.'));
+      photoNote(t('隠れた札は数えられません。札を広げ、金種と枚数を確認してください。抜けた分は画像をタップして追加できます。','Hidden notes cannot be counted. Separate notes and check each value. Tap to add missed cash.'));
     } catch {
       if (state===session && !reader.signal.aborted) photoNote(t('紙幣の数字を読めませんでした。目視で金種を選んでください。','Could not read note values. Select each denomination by sight.'));
+    } finally {
+      await ocr?.close();
     }
   }
 
@@ -385,7 +393,7 @@
     const actions=node('div','cash-photo-actions');
     const start=button(t('ライブカメラを開始','Start live camera'),()=>startCapture(),true);
     start.id='cash-live';
-    const guide=node('p','help',t('釣り皿や精算機の受取口に向け、紙幣と硬貨を枠に収めます。重なった札は取り出して広げてください。','Frame the change tray or dispenser. Take out and separate stacked bills before counting.'));
+    const guide=node('p','help',t('札がすべて出たら取り出し、重ならないよう10枚ずつ広げてください。一万円・五千円・二千円・千円が混ざっていても、金種別に確認できます。','Wait until dispensing stops, then spread up to 10 notes at a time. Review mixed ¥10,000, ¥5,000, ¥2,000 and ¥1,000 notes separately.'));
     actions.append(guide,start,fileField(t('写真を撮る','Take a photo'),'image/*',true),fileField(t('写真を選ぶ','Choose photo'),'image/*'),fileField(t('動画を選ぶ','Choose video'),'video/*'));
 
     const held=node('div','cash-held');
