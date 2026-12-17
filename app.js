@@ -650,18 +650,23 @@
     openImportedDraft(raw);
   }
 
-  function openImportedDraft(raw) {
+  function openImportedDraft(raw, sample = false) {
     const parsed = window.ReceiptInput.parseText(raw, i18n.locale);
+    const id = raw ? receiptKey(raw) : 'manual-' + Date.now().toString(36);
     const draft = {
-      id: raw ? receiptKey(raw) : 'manual-' + Date.now().toString(36),
-      sample: false, confirmed: false, physical: {}, items: parsed.items || [], warnings: parsed.warnings || [],
-      store: '店舗名未確認', lane: '方式未確認', date: localDate(), voucherConfirmed: null, rawReceipt: raw,
+      id: sample ? 'camera-demo-' + id : id,
+      sample, confirmed: false, physical: {}, items: parsed.items || [], warnings: parsed.warnings || [],
+      store: sample ? 'カメラ体験サンプル' : '店舗名未確認',
+      storeEn: sample ? 'Camera demo sample' : undefined,
+      description: sample ? 'デモ映像のレシートから読み取った商品と合計を確認します。' : undefined,
+      descriptionEn: sample ? 'Review the items and total read from the demo receipt.' : undefined,
+      lane: '方式未確認', date: localDate(), voucherConfirmed: null, rawReceipt: raw,
       auditInput: {
         subtotal: parsed.subtotal ?? null, printedTotal: parsed.printedTotal ?? null, externalTax: parsed.externalTax ?? null,
         discounts: parsed.discounts || [], expected: [],
         tender: {cashPrinted: parsed.cashPrinted ?? null, changePrinted: parsed.changePrinted ?? null, voucherApplied: parsed.voucherApplied ?? null,
           otherApplied: parsed.otherApplied ?? null, cashActual: null, changeActual: null, voucherFace: parsed.voucherApplied === 0 ? 0 : null, voucherPolicy: 'unknown'},
-        budget: {...state.budget, foodAmount: null},
+        budget: sample ? copy(blankBudget) : {...state.budget, foodAmount: null},
       },
     };
     byId('import-dialog').close();
@@ -869,6 +874,10 @@
       return {name, aliases: name === item.name ? [] : [item.name], qty: item.qty, amount: item.amount};
     }),
   });
+
+  window.CheckoutReceiptImportReview = text => {
+    if (typeof text === 'string' && text.trim()) openImportedDraft(text.trim().slice(0, 12000), true);
+  };
 
   window.CheckoutExportContext = () => {
     const result = compute();
