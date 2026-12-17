@@ -1,12 +1,12 @@
-# 買い物レコード / Shopping Record v0.4
+# 買い物レコード / Shopping Record v0.4.1
 
-[操作動画を再生（51秒）](https://suzukings.github.io/grocery-checkout-record/?lang=ja&v=04c#cash-demo) · [紙幣を数える](https://suzukings.github.io/grocery-checkout-record/?lang=ja&v=04c#animal-notes) · [レシートを検算](https://suzukings.github.io/grocery-checkout-record/?lang=ja&market=jp#receipt-lab) · [English demo](https://suzukings.github.io/grocery-checkout-record/?lang=en&v=04c#cash-demo) · [US receipts](https://suzukings.github.io/grocery-checkout-record/?lang=en&market=us#receipt-lab)
+[操作動画を再生（51秒）](https://suzukings.github.io/grocery-checkout-record/?lang=ja&v=041a#cash-demo) · [紙幣を数える](https://suzukings.github.io/grocery-checkout-record/?lang=ja&v=041a#animal-notes) · [レシートを検算](https://suzukings.github.io/grocery-checkout-record/?lang=ja&market=jp#receipt-lab) · [English demo](https://suzukings.github.io/grocery-checkout-record/?lang=en&v=041a#cash-demo) · [US receipts](https://suzukings.github.io/grocery-checkout-record/?lang=en&market=us#receipt-lab)
 
 スーパーで支払いを済ませたら、まずレシートと手元のお釣りを比べます。差が出たら、数量、値引き、現金と商品券の内訳を順に確認してください。撮影した値札や客側画面から読み取った内容は、原本を見ながら直せます。
 
-**試し方**　釣り皿の動画で2,070円を読み取り、10円玉を1枚除外します。確認して照合すると「10円不足」と出ます。紙幣の見本はピッピの1万円札、ミニチュアダックスの5千円札、文鳥の千円札です。「3種類を読み取る」で16,000円、「5枚で試す」で18,000円。手元の紙幣は広げてから数えてください。
+**試し方**　釣り皿の動画で2,070円を読み取り、10円玉を1枚除外します。確認して照合すると「10円不足」と出ます。紙幣の見本はピッピの1万円札、ミニチュアダックスの「りんご」の5千円札、文鳥の「ピースケ」の千円札です。「3種類を読み取る」で16,000円、「5枚で試す」で18,000円。手元の紙幣は広げてから数えてください。
 
-**Try it in English** · Play the change tray example and exclude one ¥10 coin. The result should be ¥2,060 against ¥2,070 due. Look for a ¥10 shortfall. The three-note and five-note demos use the same local image reader as the camera. The recording shows a Japanese session with chapter guidance in both languages.
+**Try it in English** · Play the change tray example and exclude one ¥10 coin. The result should be ¥2,060 against ¥2,070 due. Look for a ¥10 shortfall. The notes feature Pippi the cat, Ringo the miniature dachshund and Piisuke the Java sparrow. The three-note and five-note demos use the same local image reader as the camera. The recording shows a Japanese session with chapter guidance in both languages.
 
 | 実証計画 / Pilot | 説明 / Guide | 編集できる管理表 / Editable plan |
 |---|---|---|
