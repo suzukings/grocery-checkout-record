@@ -83,3 +83,11 @@ test('note OCR accepts isolated yen amounts and rejects mixed values and serial 
     assert.equal(noteValue(text),expected,text);
   }
 });
+
+test('Opposite note corners must agree, including uncertain OCR digits', () => {
+  const { noteValue } = require('./cash-vision.js');
+  assert.equal(noteValue('2000\n9000'), null);
+  assert.equal(noteValue('5000\n2000'), null);
+  assert.equal(noteValue('10,000\n10000'), 10000);
+  assert.equal(noteValue('５０００'), 5000);
+});
