@@ -16,6 +16,8 @@
     ['サンプル会計', 'Example checkout'],
     ['会計チェック', 'Checkout check'],
     ['照合結果', 'What was checked'],
+    ['お釣りを撮影して数える', 'Photograph and count change'],
+    ['お釣りを数える', 'Count change'],
     ['現金・商品券・釣銭の受け渡しを照合', 'Check cash, vouchers, and change'],
     ['実際に渡した現金（円）', 'Cash handed over (¥)'],
     ['実際に受け取ったお釣り（円）', 'Change received (¥)'],
