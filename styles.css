@@ -871,3 +871,11 @@ input[type="checkbox"], input[type="radio"] { width: 17px; height: 17px; accent-
 .sim-stage { padding-block: .6rem; }
 .sim-controls { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: .8rem; }
 .sim-line { padding-block: .45rem; border-bottom: 1px solid var(--line); }
+
+.hero .btn-secondary {color:var(--ink);}
+@media(max-width:540px){
+  html[lang=ja] .hero h1 {font-size:clamp(1.27rem,6.45vw,1.95rem);letter-spacing:0;}
+  .hero .actions .btn {flex:1 1 100%;}
+  .hero {padding:1.12rem;}
+}
+@media print {#cash-counter,#pov-checkout{display:none;}}
