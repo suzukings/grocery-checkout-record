@@ -381,8 +381,8 @@
     const {example,printed,sample,saved}=session;
     const intro=node('p','cash-intro-line');
     if (example) {
-      const total = example==='tray' ? 930 : 1000;
-      const paid = example==='tray' ? 3000 : 2000;
+      const total = example==='animals'?4000:example==='bundle'?2000:example==='tray' ? 930 : 1000;
+      const paid = example==='animals'||example==='bundle'?20000:example==='tray' ? 3000 : 2000;
       intro.textContent=t(`見本の会計　合計 ${money(total)} ／ 預り ${money(paid)} ／ お釣り ${money(printed)}`,
         `Practice receipt · Total ${money(total)} · Paid ${money(paid)} · Change ${money(printed)}`);
     } else {
@@ -438,10 +438,10 @@
     const rows=node('ol','cash-mark-list');
     rows.hidden=true;
     const remove=button(t('撮り直す','Retake'),removePhoto);
-    const replay=button(t('動画をもう一度','Replay video'),()=>{
+    const replay=button(example==='animals'||example==='bundle'?t('もう一度数える','Count again'):t('動画をもう一度','Replay video'),()=>{
       for (const [,input] of ui.countInputs) input.value='';
       ui.zero.checked=false;
-      startCapture({example});
+      playPractice(example);
       dialog.scrollTop=0;
     });
     const retake=node('div','cash-retake');
@@ -482,6 +482,20 @@
     update();
   }
 
+  function playPractice(example) {
+    if(example!=='animals' && example!=='bundle')return startCapture({example});
+    const active=session;
+    if(session.photo)removePhoto();
+    ui.replay.hidden=true;
+    ui.amounts.hidden=true;
+    const motion=node('div','ap-motion');
+    ui.scene.before(motion);
+    window.CheckoutNotePractice.play(motion,example==='bundle',canvas=>{
+      motion.remove();
+      if(session===active&&dialog.open)displayFrame(canvas);
+    });
+  }
+
   function openCounter(example=null) {
     if (dialog.open) return;
     session?.capture?.stop();
@@ -489,15 +503,18 @@
     const context = window.CheckoutCashContext();
     // Sample payments are separate exercises. Never write to a real receipt.
     session={...context,example,marks:[],held:[],photo:null,capture:null,reader:null};
-    if (example) session.printed=example==='tray'?3000-930:2000-1000;
-    document.getElementById('cash-title').textContent = example==='tray' ? t('釣り皿の見本','Practice · Change tray')
+    if (example) session.printed=example==='animals'?20000-4000:example==='bundle'?20000-2000:example==='tray'?3000-930:2000-1000;
+    document.getElementById('cash-title').textContent = example==='animals'||example==='bundle'?t('どうぶつ紙幣の検算','Animal note practice'): example==='tray' ? t('釣り皿の見本','Practice · Change tray')
       : example==='slot' ? t('精算機の見本','Practice · Cash dispenser') : t('お釣りを数える','Count change');
     render();
     dialog.showModal();
     dialog.scrollTop=0;
-    if (example) startCapture({example});
+    if (example) playPractice(example);
   }
 
+  window.addEventListener('checkout:practice-notes',e=>{
+    if(window.CheckoutNotePractice && ['animals','bundle'].includes(e.detail))openCounter(e.detail);
+  });
   opener.addEventListener('click',()=>openCounter());
   document.getElementById('cash-enter')?.addEventListener('click',()=>openCounter());
   document.querySelectorAll('[data-cash-example]').forEach(el=>el.addEventListener('click',()=>openCounter(el.dataset.cashExample)));
