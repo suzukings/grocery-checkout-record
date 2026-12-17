@@ -1,0 +1,117 @@
+.cash-dialog .dialog-content { display: grid; gap: 0.75rem; }
+.cash-dialog :is(p, h3) { margin: 0; }
+
+.cash-photo-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.6rem;
+}
+
+.cash-file {
+  display: grid;
+  gap: 0.32rem;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  font-weight: 600;
+}
+
+.cash-file input { width: 100%; min-width: 0; font-size: 0.8rem; }
+
+.cash-photo-scene {
+  position: relative;
+  width: min(100%, 33rem);
+  margin-inline: auto;
+  border-radius: 0.65rem;
+  background: var(--canvas);
+}
+
+.cash-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+  cursor: crosshair;
+}
+
+.cash-markers { position: absolute; inset: 0; pointer-events: none; }
+
+.cash-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: #181b10;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #24241b, 0 2px 5px #1116;
+  background: #f8d56b;
+  font-size: 0.8rem;
+  font-weight: 750;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.cash-pin[data-state="counted"] { color: #fff; background: #1c614b; }
+.cash-pin[data-state="excluded"] { color: #fff; background: #4e4e4e; }
+
+.cash-mark-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cash-photo-scene[hidden], .cash-mark-list[hidden] { display: none; }
+.cash-dialog .actions:has(> [hidden]:only-child) { display: none; }
+
+.cash-mark-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: end;
+  padding: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+}
+
+.cash-mark-row .field { min-width: 0; }
+.cash-mark-row .btn { min-height: 44px; }
+.cash-manual { display: grid; gap: 0.55rem; }
+
+.cash-quantities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+  gap: 0.42rem;
+  margin: 0;
+  padding: 0.5rem;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+}
+
+.cash-quantities legend { padding-inline: 0.3rem; font-weight: 600; }
+.cash-quantities input { width: 100%; min-height: 44px; }
+
+.cash-confirm { display: flex; min-height: 2.75rem; gap: 0.55rem; align-items: center; }
+.cash-confirm input { flex: none; }
+.cash-validation { color: var(--error); font-weight: 650; }
+.cash-dialog :is(.cash-validation, .help):empty { display: none; }
+
+.cash-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.3rem 0.65rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.65rem;
+  background: var(--ok-fill);
+}
+
+.cash-total strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
