@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  const cashDenominations = Object.freeze([1, 5, 10, 50, 100, 500, 1000, 2000, 5000, 10000]);
+
   // Zero is confirmed absence. Null means the amount could not be verified.
   function yen(value) {
     return Number.isSafeInteger(value) && value >= 0 ? value : null;
@@ -13,6 +15,17 @@
   function sumYen(amounts) {
     if (amounts.some(amount => amount === null)) return null;
     return yen(amounts.reduce((sum, amount) => sum + amount, 0));
+  }
+
+  function countChange(counts) {
+    if (!counts || typeof counts !== 'object' || Array.isArray(counts)) return null;
+    let total = 0;
+    for (const [key, count] of Object.entries(counts)) {
+      const denomination = Number(key);
+      if (!cashDenominations.includes(denomination) || String(denomination) !== key || yen(count) === null) return null;
+      total += denomination * count;
+    }
+    return yen(total);
   }
 
   function compareOffer(offer) {
@@ -51,6 +64,7 @@
     const expectedActual = expectedChange(cashActual, cashDue, returnFromVoucher);
     const calculatedChange = cashActual === null ? expectedPrinted : expectedActual;
     const handoffDelta = difference(changeActual, calculatedChange);
+    const receiptHandoffDelta = difference(changeActual, changePrinted);
     const cashTenderDelta = difference(cashPrinted, cashActual);
     const printedChangeDelta = difference(changePrinted, expectedPrinted);
     const cash = cashActual === null ? cashPrinted : cashActual;
@@ -58,7 +72,7 @@
     const unpaidAmount = tenderBalance === null ? null : Math.max(0, -tenderBalance);
     const invalidVoucher = face !== null && applied !== null && applied > face;
     const excessCredit = total !== null && nonCash !== null && nonCash > total;
-    const checks = [cashTenderDelta, printedChangeDelta, handoffDelta].filter(delta => delta !== null);
+    const checks = [cashTenderDelta, printedChangeDelta, handoffDelta, receiptHandoffDelta].filter(delta => delta !== null);
 
     let paymentStatus = 'unknown';
     if (invalidVoucher || excessCredit || unpaidAmount > 0 || checks.some(delta => delta !== 0)) {
@@ -67,7 +81,7 @@
       paymentStatus = 'matched';
     }
 
-    return { calculatedChange, handoffDelta, cashTenderDelta, printedChangeDelta, paymentStatus, unpaidAmount };
+    return { calculatedChange, handoffDelta, receiptHandoffDelta, cashTenderDelta, printedChangeDelta, paymentStatus, unpaidAmount };
   }
 
   function remainingBudget(limit, spent, foodAmount) {
@@ -95,7 +109,7 @@
     };
   }
 
-  const checkout = Object.freeze({ audit });
+  const checkout = Object.freeze({ audit, countChange, cashDenominations });
   if (typeof module === 'object' && module.exports) module.exports = checkout;
   if (typeof window === 'object') window.Checkout = checkout;
 }());
