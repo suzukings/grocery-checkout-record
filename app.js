@@ -864,6 +864,11 @@
     summary.focus();
   });
 
+  window.CheckoutCashContext = () => ({
+    id: current.id, sample: current.sample, saved: Boolean(activeRecord()),
+    printed: current.auditInput.tender.changePrinted,
+  });
+
   window.CheckoutEvidenceContext = () => ({
     id: current.id,
     store: storeLabel(current.store, current.sample, current.storeEn),
