@@ -200,5 +200,11 @@
 @media (max-width: 650px) {
   .pov-grid { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
   .pov-camera { width: min(100%, 21rem); margin-inline: auto; }
-  .pov-scenes { margin-block: .75rem; }
+  .pov-scenes {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin-block: .75rem;
+  }
+  .pov-scene { grid-column: span 2; }
+  .pov-scene:nth-last-child(-n + 2) { grid-column: span 3; }
 }
