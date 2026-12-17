@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103b30">
+  <meta name="description" content="買った人がレシート・値引き・支払いを照合し、確認した買い物を記録するデモ。">
+  <title>買い物レコード｜会計チェック</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-icon" aria-hidden="true">✓</span>
+        <span class="brand-name">買い物レコード</span>
+      </a>
+      <div class="header-actions">
+        <label class="language-switch"><span class="sr-only">表示言語</span><select class="language-picker" id="language"><option value="ja" lang="ja">日本語</option><option value="en" lang="en">English</option></select></label>
+        <button class="btn btn-primary header-action" type="button" data-import>＋ レシートを取り込む</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="main-title">
+      <div class="hero-copy">
+        <p class="eyebrow">買い物の記録と会計チェック</p>
+        <h1 id="main-title">会計を、自分で確かめる。</h1>
+        <p>値引き・お釣り・商品登録を照合。確認した買い物を、在庫と食費に記録できます。</p>
+      </div>
+      <div class="hero-meta" id="record-count" aria-live="polite"></div>
+    </section>
+    <section class="scenario-bar" aria-labelledby="demo-cases">
+      <div class="scenario-heading">
+        <h2 id="demo-cases" class="section-kicker">サンプルで試す</h2>
+        <button class="btn btn-secondary" type="button" id="open-simulator">レジ操作を練習する</button>
+      </div>
+      <div class="scenario-list" id="scenarios"></div>
+    </section>
+    <div class="workbench">
+      <section class="panel audit-panel" aria-labelledby="audit-title">
+        <div class="panel-heading">
+          <div><p class="section-kicker" id="scenario-kind">サンプル会計</p><h2 id="audit-title">会計チェック</h2></div>
+        </div>
+        <p class="scenario-description" id="scenario-description"></p>
+        <div class="metric-grid" id="metrics"></div>
+        <div class="status-banner" id="summary-status" aria-live="polite"></div>
+        <section class="check-section" aria-labelledby="checks-title">
+          <h3 id="checks-title">照合結果</h3>
+          <div class="check-list" id="checks"></div>
+        </section>
+        <details class="payment-editor" id="payment-details">
+          <summary>現金・商品券・釣銭の受け渡しを照合</summary>
+          <form class="fields" id="payment-form">
+            <label class="field">実際に渡した現金（円）<input type="number" id="cash-actual" min="0" max="999999999" step="1" inputmode="numeric" placeholder="未入力"></label>
+            <label class="field">実際に受け取ったお釣り（円）<input type="number" id="change-actual" min="0" max="999999999" step="1" inputmode="numeric" placeholder="未入力"></label>
+            <label class="field">渡した商品券の額面合計（円）<input type="number" id="voucher-face" min="0" max="999999999" step="1" inputmode="numeric" placeholder="未確認"></label>
+            <label class="field">実際に使えた商品券の金額（円）<input type="number" id="voucher-confirmed" min="0" max="999999999" step="1" inputmode="numeric" placeholder="未確認"></label>
+            <label class="field">商品券の釣銭条件
+              <select id="voucher-policy">
+                <option value="unknown">未確認</option><option value="no-change">商品券からの釣銭なし</option><option value="change">商品券からの釣銭あり</option><option value="stored">残高に残る</option>
+              </select>
+            </label>
+            <p class="help">現金を使わなかった場合は 0 を入力します。印字された支払内訳は右の明細から確認できます。</p>
+          </form>
+        </details>
+        <section class="check-section" aria-labelledby="budget-title">
+          <h3 id="budget-title">食費予算と在庫</h3>
+          <details class="payment-editor" id="budget-details">
+            <summary>予算・これまでの支出を設定</summary>
+            <form class="fields" id="budget-form">
+              <label class="field">今月の予算（円）<input id="month-limit" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="未設定"></label>
+              <label class="field">今月の既存支出（円）<input id="month-spent" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="未設定"></label>
+              <label class="field">今年の予算（円）<input id="year-limit" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="未設定"></label>
+              <label class="field">今年の既存支出（円）<input id="year-spent" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="未設定"></label>
+            </form>
+          </details>
+          <div class="budget-strip" id="budget"></div>
+          <p class="help" id="budget-note"></p>
+          <div class="actions">
+            <button class="btn btn-primary" id="record-button" type="button">確認して記録する</button>
+            <button class="btn btn-secondary" id="undo-button" type="button" hidden>この記録を取り消す</button>
+          </div>
+          <p id="record-feedback" class="notice" aria-live="polite"></p>
+        </section>
+        <section class="check-section" aria-labelledby="inventory-title">
+          <h3 id="inventory-title">登録した食品在庫</h3>
+          <div id="inventory"></div>
+          <div class="actions"><button class="btn btn-secondary" type="button" id="history-button">会計の記録を見る</button></div>
+        </section>
+      </section>
+      <aside class="panel receipt-panel" aria-labelledby="receipt-title">
+        <div class="panel-heading"><div><p class="section-kicker">読み取った明細</p><h2 id="receipt-title">レシート</h2></div><button class="btn btn-secondary" type="button" id="edit-button">明細を直す</button></div>
+        <div id="receipt"></div>
+        <details class="payment-editor" id="basket-details">
+          <summary>実際に買った数量を照合</summary>
+          <p class="help">商品を数えて入力します。明細の数量と違う商品が分かります。</p>
+          <form id="basket-form"></form>
+        </details>
+        <details class="payment-editor" id="offer-details">
+          <summary>値札・クーポンと照合</summary>
+          <form id="offer-form" class="fields">
+            <label class="field">商品・割引名<input id="offer-label" maxlength="80" required placeholder="例　ヨーグルト2個で50円引き"></label>
+            <label class="field">条件を満たした場合の値引き（円）<input type="number" id="offer-expected" min="1" max="999999999" step="1" inputmode="numeric" required></label>
+            <label class="field">明細で確認した値引き（円）<input type="number" id="offer-applied" min="0" max="999999999" step="1" inputmode="numeric" placeholder="未確認。確認した上で値引きなしは 0"></label>
+            <label class="field check-field"><input id="offer-evidence" type="checkbox">対象商品・数量・会員などの適用条件を確認した</label>
+            <div class="actions"><button class="btn btn-secondary" type="submit">条件を追加</button></div>
+          </form>
+        </details>
+      </aside>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="shell">体験版｜取り込んだ画像はこのアプリから送信されません。記録はこのブラウザに保存されます。</div></footer>
+
+  <dialog class="import-dialog" id="import-dialog" aria-labelledby="import-title">
+    <div class="dialog-head"><h2 id="import-title">レシートを取り込む</h2><button class="btn btn-secondary" type="button" data-close="import-dialog">閉じる</button></div>
+    <div class="dialog-content">
+      <label class="field">レシート写真を選ぶ／撮る<input type="file" id="image-input" accept="image/*" capture="environment"></label>
+      <p class="help" id="ocr-note"></p>
+      <img id="image-preview" class="image-preview" alt="選んだレシート画像" hidden>
+      <label class="field">レシートのテキスト<textarea id="receipt-input" rows="8" maxlength="12000" placeholder="金額付きの商品名、割引、小計、合計、お預り、お釣りなど"></textarea></label>
+      <p class="notice" id="import-status" aria-live="polite"></p>
+      <div class="actions"><button class="btn btn-primary" type="button" id="parse-button">読み取った内容を確認する</button><button class="btn btn-secondary" type="button" id="manual-button">手入力で続ける</button></div>
+    </div>
+  </dialog>
+  <dialog class="import-dialog" id="edit-dialog" aria-labelledby="edit-title">
+    <div class="dialog-head"><h2 id="edit-title">レシートの明細を確認・修正</h2><button class="btn btn-secondary" type="button" data-close="edit-dialog">閉じる</button></div>
+    <form class="dialog-content" id="edit-form">
+      <p class="notice" id="edit-notice"></p>
+      <div class="fields" id="edit-fields"></div>
+      <h3>商品と数量</h3>
+      <div id="edit-items"></div>
+      <div class="actions"><button type="button" class="btn btn-secondary" id="add-item">商品を追加</button></div>
+      <h3>値引き明細</h3>
+      <div id="edit-discounts"></div>
+      <div class="actions"><button type="button" class="btn btn-secondary" id="add-discount">値引きを追加</button></div>
+      <p class="help">空欄は未確認です。不要な外税や支払い手段を確認できた場合は 0 を入力してください。</p>
+      <div class="actions"><button class="btn btn-primary" type="submit">確認した明細で検算する</button></div>
+    </form>
+  </dialog>
+  <dialog class="import-dialog" id="history-dialog" aria-labelledby="history-title">
+    <div class="dialog-head"><h2 id="history-title">会計の記録</h2><button class="btn btn-secondary" type="button" data-close="history-dialog">閉じる</button></div>
+    <div class="dialog-content" id="history"></div>
+  </dialog>
+  <dialog class="import-dialog simulator-dialog" id="simulator-dialog" aria-labelledby="simulator-title">
+    <div class="dialog-head"><h2 id="simulator-title">レジ操作シミュレーター</h2><button class="btn btn-secondary" type="button" data-close="simulator-dialog">閉じる</button></div>
+    <div class="dialog-content" id="simulator-body"></div>
+  </dialog>
+  <script src="./checkout.js" defer></script>
+  <script src="./scenarios.js" defer></script>
+  <script src="./scenarios-en.js" defer></script>
+  <script src="./receipt-input.js" defer></script>
+  <script src="./i18n.js" defer></script>
+  <script src="./app.js" defer></script>
+  <script src="./register-modes.js" defer></script>
+  <script src="./register-simulator.js" defer></script>
+</body>
+</html>
