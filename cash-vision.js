@@ -104,15 +104,21 @@
     // Light paper in a dark dispenser sits inside a bright, busy housing.
     // Find isolated paper here even when there is no single edge colour.
     if (primary.some(m => m.kind === 'note')) return primary;
-    const paper = components(data, width, height, null)
-      .filter(m => m.kind === 'note' && m.w*m.h > .022);
+    // Vary the paper threshold for different mobile video color ranges.
+    // A proposal must pass the same geometry checks on every pass.
+    let paper=[];
+    for(const threshold of [112,96,128]){
+      paper=components(data,width,height,null,threshold)
+        .filter(m => m.kind === 'note' && m.w*m.h > .022);
+      if(paper.length)break;
+    }
     if (!paper.length) return primary;
     return [...primary.filter(m => !paper.some(p =>
       Math.abs(m.x+m.w/2-p.x-p.w/2)<(p.w+m.w)*.45 &&
       Math.abs(m.y+m.h/2-p.y-p.h/2)<(p.h+m.h)*.45)), ...paper];
   }
 
-  function components(data, width, height, background) {
+  function components(data, width, height, background, threshold=112) {
     const pixels = width * height;
     const mask = new Uint8Array(pixels);
     const queue = new Int32Array(pixels);
@@ -121,7 +127,7 @@
     for (let idx = 0; idx < pixels; idx += 1) {
       const k = idx*4;
       if (background ? colourDistance(data, k, background.colour) > background.threshold
-                     : (data[k]+2*data[k+1]+data[k+2]) > 4*112) mask[idx] = 1;
+                     : (data[k]+2*data[k+1]+data[k+2]) > 4*threshold) mask[idx] = 1;
     }
 
     const candidates = [];
@@ -252,13 +258,34 @@
     const ctx = corners.getContext('2d', {willReadFrequently:true});
     ctx.fillStyle='white';
     ctx.fillRect(0,0,426,368);
-    ctx.drawImage(canvas,28,12,360,143,33,18,360,143);
-    ctx.drawImage(canvas,572,295,360,143,33,203,360,143);
+    // Strong decorative patterns can touch an OCR digit. Isolate both central
+    // number windows only if there is dark ink inside each pale frame.
+    const framed = [[61,59,215,77],[705,330,206,73]];
+    const top=context.getImageData(364,32,224,85).data;
+    let pattern=0;
+    for(let j=0;j<top.length;j+=4)if(top[j]+2*top[j+1]+top[j+2]<600)pattern++;
+    const hasFrame=pattern>top.length*.008 && framed.every(([x,y,w,h])=>{
+      const a=context.getImageData(x,y,w,h).data;
+      let ink=0,paper=0;
+      for(let j=0;j<a.length;j+=4){
+        const gray=(a[j]+2*a[j+1]+a[j+2])/4;
+        if(gray<72)ink++;
+        if(gray>155)paper++;
+      }
+      return ink>w*h*.095&&paper>w*h*.40;
+    });
+    if(hasFrame){
+      for(const [i,[x,y,w,h]] of framed.entries())
+        ctx.drawImage(canvas,x,y,w,h,61,33+i*169,304,111);
+    }else {
+      ctx.drawImage(canvas,28,12,360,143,33,18,360,143);
+      ctx.drawImage(canvas,572,295,360,143,33,203,360,143);
+    }
     const data=ctx.getImageData(0,0,corners.width,corners.height);
     const d=data.data;
     for(let i=0;i<d.length;i+=4) {
       const lum=(d[i]+2*d[i+1]+d[i+2])/4;
-      d[i]=d[i+1]=d[i+2]=Math.max(0,Math.min(255,(lum-100)*6+100));
+      d[i]=d[i+1]=d[i+2]=Math.max(0,Math.min(255,(lum-(hasFrame?83:100))*6+100));
     }
     ctx.putImageData(data,0,0);
     // Keep enough surrounding white space while reducing the tall glyphs
