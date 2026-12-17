@@ -97,6 +97,8 @@
       <aside class="panel receipt-panel" aria-labelledby="receipt-title">
         <div class="panel-heading"><div><p class="section-kicker">読み取った明細</p><h2 id="receipt-title">レシート</h2></div><button class="btn btn-secondary" type="button" id="edit-button">明細を直す</button></div>
         <div id="receipt"></div>
+        <div class="actions"><button class="btn btn-secondary" type="button" id="open-export" aria-describedby="export-availability" disabled>集計を保存・共有</button></div>
+        <p class="help" id="export-availability" hidden>明細とレシート合計を確認すると出力できます。</p>
         <details class="payment-editor" id="basket-details">
           <summary>実際に買った数量を照合</summary>
           <p class="help">商品を数えて入力します。明細の数量と違う商品が分かります。</p>
@@ -160,13 +162,37 @@
     <div class="dialog-head"><h2 id="evidence-title">値札・レジ画面とレシートを照合</h2><button class="btn btn-secondary" type="button" data-close="evidence-dialog">閉じる</button></div>
     <div class="dialog-content" id="evidence-body"></div>
   </dialog>
+  <dialog class="import-dialog" id="export-dialog" aria-labelledby="export-title">
+    <div class="dialog-head"><h2 id="export-title">集計を保存・共有</h2><button class="btn btn-secondary" type="button" data-close="export-dialog">閉じる</button></div>
+    <div class="dialog-content">
+      <div id="export-preview" class="budget-strip"></div>
+      <details class="payment-editor" id="export-items">
+        <summary>出力する商品一覧</summary>
+        <div id="export-item-list" class="dialog-content receipt-items"></div>
+      </details>
+      <label class="field">ファイル形式
+        <select id="export-format">
+          <option value="xlsx">Excel (.xlsx)</option>
+          <option value="csv">CSV (.csv)</option>
+          <option value="txt">タブ区切りテキスト (.txt)</option>
+          <option value="pdf">PDF (.pdf)</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" id="export-save" disabled>ファイルに保存</button>
+        <button class="btn btn-secondary" type="button" id="export-share" disabled>共有する</button>
+      </div>
+      <p class="help" id="export-support" hidden>この形式は端末から直接共有できません。保存してから、端末のファイルアプリで共有できます。</p>
+      <p class="help" id="export-status" role="status"></p>
+    </div>
+  </dialog>
   <script src="./checkout.js" defer></script>
   <script src="./scenarios.js" defer></script>
   <script src="./scenarios-en.js" defer></script>
   <script src="./receipt-input.js" defer></script>
-  <script src="./i18n.js?v=1" defer></script>
+  <script src="./i18n.js?v=2" defer></script>
   <script src="./mobile-ocr.js" defer></script>
-  <script src="./app.js?v=1" defer></script>
+  <script src="./app.js?v=2" defer></script>
   <script src="./register-modes.js" defer></script>
   <script src="./register-simulator.js" defer></script>
   <script src="./cash-vision.js" defer></script>
@@ -174,5 +200,8 @@
   <script src="./retail-evidence.js" defer></script>
   <script src="./evidence-check.js" defer></script>
   <script src="./checkout-story.js" defer></script>
+  <script src="./checkout-export.js" defer></script>
+  <script src="./checkout-export-pdf.js" defer></script>
+  <script src="./checkout-export-ui.js" defer></script>
 </body>
 </html>
