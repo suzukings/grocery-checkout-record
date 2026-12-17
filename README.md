@@ -1,10 +1,16 @@
 # 買い物レコード
 
-[公開デモ / Live demo](https://suzukings.github.io/grocery-checkout-record/)
+[カメラ体験 / Camera demo](https://suzukings.github.io/grocery-checkout-record/#pov-checkout)
 
 レシートを買う側でも検算し、値引き・商品券・現金の受け渡し・商品点数を確認したうえで、在庫と食費に記録するスマホ向けWebデモです。日本語と英語を切り替えられます。
 
-**English.** Shopping Record is a mobile web demo for comparing shelf labels and customer displays with receipts in Japanese yen. Edit item quantities, check cash change, or watch the captioned supermarket tutorial. Choose English or 日本語 in the header.
+**English.** Shopping Record is a mobile web demo for comparing shelf labels and customer displays with receipts in Japanese yen. Try the first-person camera demo to scan frames from a recreated supermarket visit. Choose English or 日本語 in the header.
+
+## カメラ体験
+
+「カメラ体験を開く」を押し、棚の値札・セルフレジ・有人レジ・レシート・お釣りから場面を選びます。映像が止まったら「この画面を読み取る」を押すと、枠内の画素を端末内で処理します。レジ画面とレシートを読み取ると、両方で読めた金額を比較します。OCRの原文と明細候補を確認・修正できます。
+
+動画はAIで生成した写真調の素材に日本円の明細を組み込み、買い物客のスマホ視点を再現しています。お釣りでは画像上の硬貨候補を表示し、金種は目視で確認します。OCRモデルは初回に読み込みます。
 
 ## 試せること
 
@@ -22,18 +28,11 @@
 
 ## 開き方
 
-公開デモを iPhone の Safari または Android の Chrome で開き、上部で日本語・英語を選びます。「値札・レジ画面を読み取る」から写真や短い動画を取り込めます。「動画のサンプルで検算」を押すと、商品2種と930円のレシートで照合を試せます。
+iPhone の Safari または Android の Chrome で公開デモを開き、「カメラ体験を開く」を押します。日本語と英語は上部で切り替えられます。自分で撮影した値札・レジ画面は「値札・レジ画面を読み取る」から、レシートは「レシートを取り込む」から確認できます。
 
-レシートの下の「集計を保存・共有」を押し、商品一覧と合計を確認してファイル形式を選びます。Safari の共有メニューに AirDrop が表示されたら送信先を選べます。形式を直接共有できない場合は「ファイルに保存」からファイルを保存し、端末のファイルアプリで共有します。
+レシート下の「集計を保存・共有」で確認済みの明細を出力します。端末の共有メニューに AirDrop が表示されたら、共有先を選べます。直接共有できない形式はファイルに保存し、ファイルアプリから共有します。
 
-ソースを取得して実行する場合は、リポジトリのルートで次のコマンドを使用します。
-
-```sh
-node --test retail-evidence.test.cjs
-python3 -m http.server 8080
-```
-
-ブラウザで `http://localhost:8080` を開きます。動画を再生成する場合は、Pillow と FFmpeg がある環境で `python3 make-story.py` を実行します。公開デモは動画を `checkout-story-media.js` から読み込みます。
+ソースを取得し、リポジトリのルートで `python3 -m http.server 8080` を実行して `http://localhost:8080` を開くと、同じデモを確認できます。`node --test retail-evidence.test.cjs` で照合処理を検証できます。
 
 ## データと検証範囲
 
@@ -47,5 +46,6 @@ python3 -m http.server 8080
 - `app.js` が操作・記録、`checkout.js` が整数円の検算、`receipt-input.js` が入力、`scenarios.js` がサンプル。
 - `mobile-ocr.js` は端末内の画像・短い動画の文字認識、`retail-evidence.js` と `evidence-check.js` は値札／レジ表示とレシートの照合。
 - `checkout-story.js` は字幕・チャプター・再生操作、`make-story.py` は動画を再生成するソース。
+- `pov-checkout.js` と `pov-checkout.css` はスマホ視点での再生、映像フレームの取得と認識結果の表示。`make-pov.py` は写真調の素材からMP4を生成します。
 - `checkout-export.js`、`checkout-export-pdf.js`、`checkout-export-ui.js` が集計のファイル生成と保存・共有。
-- `retail-evidence.test.cjs` で、税込価格、途中合計、数量、重複行、日英の商品名照合を再検証できます。
+- `pov-camera-1.js` から `pov-camera-4.js` に公開デモのMP4が含まれます。
