@@ -1,0 +1,117 @@
+.story-section {
+  margin-block: clamp(2rem, 5vw, 4.5rem);
+  scroll-margin-top: 2rem;
+}
+
+.story-section > h2 {
+  margin-block-end: 1rem;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+}
+
+.story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.story-screen,
+.story-sidebar {
+  min-width: 0;
+  border-radius: 1rem;
+}
+
+.story-screen {
+  overflow: hidden;
+  background: #103b30;
+  color: #fff;
+}
+
+.story-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #103b30;
+}
+
+.story-caption,
+.story-status {
+  padding: .7rem .9rem;
+  margin: 0;
+  font-size: .88rem;
+  line-height: 1.6;
+}
+
+.story-caption + .story-status { padding-top: 0; }
+.story-caption[hidden] + .story-status { padding-top: .7rem; }
+
+.story-sidebar {
+  padding: 1rem;
+  background: var(--paper, #fff);
+  border: 1px solid var(--line, #d7e2db);
+}
+
+.story-sidebar > h3 { font-size: 1rem; }
+
+.story-chapters {
+  display: grid;
+  gap: .35rem;
+  list-style: none;
+  padding: 0;
+  margin: .75rem 0;
+}
+
+.story-chapter {
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: .55rem;
+  padding: .45rem .65rem;
+  border: 1px solid transparent;
+  border-radius: .6rem;
+  background: transparent;
+  text-align: start;
+  line-height: 1.4;
+}
+
+.story-chapter:hover { background: #f0f7f3; }
+
+.story-chapter[aria-current='true'] {
+  background: #e5f4e9;
+  border-color: #afd4b8;
+  color: #154732;
+}
+
+.story-time {
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+  color: #526b60;
+}
+
+.story-transcript {
+  margin-block: .75rem 1rem;
+  border-top: 1px solid var(--line, #d7e2db);
+  font-size: .88rem;
+}
+
+.story-transcript summary {
+  padding-block: .8rem .25rem;
+  cursor: pointer;
+}
+
+.story-transcript ol {
+  margin-block: .45rem 0;
+  padding-inline-start: 1.35rem;
+}
+
+.story-transcript li + li { margin-block-start: .45rem; }
+
+.story-sample-button { width: 100%; }
+
+@media (max-width: 720px) {
+  .story-grid { grid-template-columns: minmax(0, 1fr); }
+  .story-section { margin-block: 1.75rem; }
+}
