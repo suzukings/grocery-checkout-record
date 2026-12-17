@@ -6,10 +6,10 @@
 
   const stepSeconds = 4;
   const scenes = [
-    {id: 'tag', crop: [0.10, 0.41, 0.82, 0.28], name: ['棚の値札', 'Shelf tag'], hint: ['枠に入った値札から商品名と単価を読み取ります。', 'Read the product name and unit price inside the frame.']},
-    {id: 'self', crop: [0.04, 0.14, 0.92, 0.48], name: ['セルフレジ', 'Self-checkout'], hint: ['セルフレジの明細から、商品・個数・小計を読み取ります。', 'Read the items, quantities, and subtotal on the self-checkout screen.']},
-    {id: 'staffed', crop: [0.04, 0.30, 0.90, 0.29], name: ['有人レジ', 'Staffed checkout'], hint: ['客側画面に表示された明細と会計額を読み取ります。', 'Read the items and amount due on the customer display.']},
-    {id: 'receipt', crop: [0.23, 0.058, 0.62, 0.88], name: ['レシート', 'Receipt'], hint: ['紙のレシートを読み取り、レジ画面の読み取り結果と照合します。', 'Read the paper receipt and compare it with the scanned checkout display.']},
+    {id: 'tag', crop: [0.12, 0.424, 0.79, 0.151], name: ['棚の値札', 'Shelf tag'], hint: ['枠に入った値札から商品名と単価を読み取ります。', 'Read the product name and unit price inside the frame.']},
+    {id: 'self', crop: [0.025, 0.24, 0.965, 0.278], name: ['セルフレジ', 'Self-checkout'], hint: ['セルフレジの明細から、商品・個数・小計を読み取ります。', 'Read the items, quantities, and subtotal on the self-checkout screen.']},
+    {id: 'staffed', crop: [0.062, 0.354, 0.837, 0.207], name: ['有人レジ', 'Staffed checkout'], hint: ['客側画面に表示された明細と会計額を読み取ります。', 'Read the items and amount due on the customer display.']},
+    {id: 'receipt', crop: [0.265, 0.221, 0.553, 0.300], name: ['レシート', 'Receipt'], hint: ['紙のレシートを読み取り、レジ画面の読み取り結果と照合します。', 'Read the paper receipt and compare it with the scanned checkout display.']},
     {id: 'change', crop: [0.13, 0.25, 0.70, 0.51], name: ['お釣り', 'Change'], hint: ['トレーに置いたお釣りから、硬貨の候補を見つけます。', 'Find possible coins in the change tray.']},
   ];
 
@@ -142,7 +142,16 @@
     message = null;
     renderControls();
     try {
-      if (host.dataset.video) video.src = host.dataset.video;
+      if (host.dataset.video) {
+        if (location.protocol==='file:') video.src=host.dataset.video;
+        else {
+          const response=await fetch(host.dataset.video);
+          if (!response.ok) throw new Error('Unavailable video');
+          if (objectURL) URL.revokeObjectURL(objectURL);
+          objectURL=URL.createObjectURL(await response.blob());
+          video.src=objectURL;
+        }
+      }
       else {
         const encoded = await loadEmbeddedMedia();
         const bytes = Uint8Array.from(window.atob(encoded), char => char.charCodeAt(0));
@@ -169,6 +178,21 @@
     });
   }
 
+  let endTimer;
+  // A mobile decoder can stall on a repeated frame with no timeupdate.
+  // Seek to a real still inside the selected scene, keeping user pauses intact.
+  function watchScene(){
+    clearTimeout(endTimer);
+    const stop = sceneEnd()-0.30;
+    endTimer=setTimeout(()=>{
+      if (!video.paused && !request && stop===sceneEnd()-0.30) {
+        video.pause();
+        video.currentTime=stop;
+      }
+    },Math.max(0,stop-video.currentTime)*1000+700);
+  }
+  video.addEventListener('playing', watchScene);
+  video.addEventListener('pause',()=>clearTimeout(endTimer));
   function restartScene() {
     video.currentTime = sceneStart() + 0.18;
     tryPlay();
@@ -362,7 +386,7 @@
     restartScene();
   });
   video.addEventListener('timeupdate', () => {
-    if (!video.paused && video.currentTime >= sceneEnd() - 0.45) {
+    if (!video.paused && video.currentTime >= sceneEnd() - 0.38) {
       video.pause();
       if (video.currentTime >= sceneEnd() - 0.03) video.currentTime = sceneEnd() - 0.35;
     }
