@@ -7,6 +7,7 @@
   <meta name="description" content="買った人がレシート・値引き・支払いを照合し、確認した買い物を記録するデモ。">
   <title>買い物レコード｜会計チェック</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./cash-check.css">
 </head>
 <body>
   <header class="site-header">
@@ -48,6 +49,7 @@
         <section class="check-section" aria-labelledby="checks-title">
           <h3 id="checks-title">照合結果</h3>
           <div class="check-list" id="checks"></div>
+          <div class="actions"><button class="btn btn-secondary" id="count-change" type="button">お釣りを撮影して数える</button></div>
         </section>
         <details class="payment-editor" id="payment-details">
           <summary>現金・商品券・釣銭の受け渡しを照合</summary>
@@ -146,6 +148,10 @@
     <div class="dialog-head"><h2 id="simulator-title">レジ操作シミュレーター</h2><button class="btn btn-secondary" type="button" data-close="simulator-dialog">閉じる</button></div>
     <div class="dialog-content" id="simulator-body"></div>
   </dialog>
+  <dialog class="import-dialog cash-dialog" id="cash-dialog" aria-labelledby="cash-title">
+    <div class="dialog-head"><h2 id="cash-title">お釣りを数える</h2><button class="btn btn-secondary" type="button" data-close="cash-dialog">閉じる</button></div>
+    <div class="dialog-content" id="cash-body"></div>
+  </dialog>
   <script src="./checkout.js" defer></script>
   <script src="./scenarios.js" defer></script>
   <script src="./scenarios-en.js" defer></script>
@@ -154,5 +160,7 @@
   <script src="./app.js" defer></script>
   <script src="./register-modes.js" defer></script>
   <script src="./register-simulator.js" defer></script>
+  <script src="./cash-vision.js" defer></script>
+  <script src="./cash-check.js" defer></script>
 </body>
 </html>
