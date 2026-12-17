@@ -174,7 +174,13 @@
     // coin beside a banknote. Keep full-size ambiguous objects for review.
     const scale = Math.max(0,...candidates.filter(c=>c.kind==='note')
       .map(c=>Math.min(c.w*width,c.h*height)));
-    return candidates.filter(c=>c.kind!=='unknown' || Math.min(c.w*width,c.h*height)>=scale*.17);
+    // A printed digit can itself have a rectangular contour. Exclude tiny
+    // marks strictly inside a much larger detected sheet, never adjacent cash.
+    return candidates.filter(c => {
+      if (c.kind==='unknown' && Math.min(c.w*width,c.h*height)<scale*.17) return false;
+      return !candidates.some(p => p.kind==='note' && c.w*c.h < p.w*p.h*.035 &&
+        c.x>p.x && c.y>p.y && c.x+c.w<p.x+p.w && c.y+c.h<p.y+p.h);
+    });
   }
 
   function detect(image) {
@@ -224,7 +230,9 @@
 
   function noteValue(text) {
     const clean = String(text).normalize('NFKC').replace(/([1250])[,，](?=000)/g,'$1');
-    const values = new Set((clean.match(/[0-9]+/g) || []).filter(s => /^(1000|2000|5000|10000)$/.test(s)));
+    const tokens = clean.match(/[0-9]+/g) || [];
+    if (tokens.some(s=>s.length>=4 && !/^(1000|2000|5000|10000)$/.test(s))) return null;
+    const values = new Set(tokens.filter(s => /^(1000|2000|5000|10000)$/.test(s)));
     return values.size === 1 ? Number([...values][0]) : null;
   }
 
@@ -253,7 +261,14 @@
       d[i]=d[i+1]=d[i+2]=Math.max(0,Math.min(255,(lum-100)*6+100));
     }
     ctx.putImageData(data,0,0);
-    return corners;
+    // Keep enough surrounding white space while reducing the tall glyphs
+    // to a consistent OCR scale. This never uses receipt or scene amounts.
+    const resized = document.createElement('canvas');
+    resized.width=277; resized.height=239;
+    const target=resized.getContext('2d');
+    target.imageSmoothingQuality='high';
+    target.drawImage(corners,0,0,resized.width,resized.height);
+    return resized;
   }
 
   // Weak colour/centre-hole evidence only. Leave similar silver coins for review.
