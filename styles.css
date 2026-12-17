@@ -824,3 +824,50 @@ input[type="checkbox"], input[type="radio"] { width: 17px; height: 17px; accent-
   .panel, .audit-card, .card { box-shadow: none; break-inside: avoid; }
   .receipt { color: black; }
 }
+.scenario-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .75rem;
+  flex-wrap: wrap;
+  margin-bottom: .65rem;
+}
+
+.import-dialog.simulator-dialog { width: min(780px, calc(100% - 24px)); }
+
+.sim-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+  gap: .65rem;
+  margin: .8rem 0;
+}
+
+.sim-card {
+  display: grid;
+  gap: .35rem;
+  text-align: left;
+  padding: .8rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.sim-card[aria-pressed="true"], .sim-card:hover {
+  background: var(--ok-fill);
+  border-color: var(--focus);
+}
+
+.sim-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 1.5rem;
+  margin-block: .7rem;
+  padding-inline-start: 1.2rem;
+  color: var(--muted);
+  font-size: .84rem;
+}
+
+.sim-steps [aria-current="step"] { color: var(--ok); font-weight: 700; }
+.sim-stage { padding-block: .6rem; }
+.sim-controls { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: .8rem; }
+.sim-line { padding-block: .45rem; border-bottom: 1px solid var(--line); }
