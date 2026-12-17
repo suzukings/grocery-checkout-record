@@ -11,6 +11,8 @@
     ['会計を、自分で確かめる。', 'Check what you paid.'],
     ['値引き・お釣り・商品登録を照合。確認した買い物を、在庫と食費に記録できます。', 'Check discounts, change, and items. Then record the verified purchase in your pantry and grocery budget.'],
     ['サンプルで試す', 'Try an example'],
+    ['レジ操作を練習する', 'Practice checkout'],
+    ['レジ操作シミュレーター', 'Checkout simulator'],
     ['サンプル会計', 'Example checkout'],
     ['会計チェック', 'Checkout check'],
     ['照合結果', 'What was checked'],
