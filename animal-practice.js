@@ -5,7 +5,12 @@
   const img=new Image();
   img.src=window.AnimalNoteSheet || './demo/animal-portraits.webp';
   const loaded=img.decode().then(()=>true,()=>false);
-  const cards=[[10000,'#e4f0d5','#386248','ピッピ','PIPPI'],[5000,'#ffe5cb','#934222','ミニチュアダックス','DACHSHUND'],[1000,'#dbeefa','#25577c','文鳥','JAVA SPARROW']];
+  // These names label portraits only. They are never passed to the item list.
+  const cards=[
+    [10000,'#f9eacb','#624928','ピッピ','Pippi','猫','Cat'],
+    [5000,'#f9e5d4','#673d59','りんご','Ringo','ミニチュアダックス','Mini dachshund'],
+    [1000,'#e4f0eb','#234e60','ピースケ','Piisuke','文鳥','Java sparrow']
+  ];
   const el=(tag,p,cls='')=>{const v=document.createElement(tag);if(p)p.appendChild(v);v.className=cls;return v;};
   const t=(a,b)=>document.documentElement.lang==='en'?b:a;
   const panel=el('div',document.getElementById('cash-counter'),'ap-panel');panel.id='animal-notes';
@@ -34,9 +39,9 @@
   const chapters=el('div',film);chapters.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px';
   const moments=[
     [0,'釣り皿','Change tray','お釣りは2,070円。10円玉を1枚外して不足を確認します。','The tray should contain ¥2,070. Remove one ¥10 coin to see a shortfall.'],
-    [16,'精算機','Dispenser','お札が出切ってから、文鳥の1,000円札を確認します。','Wait for the note to clear the slot. Check the ¥1,000 sparrow note.'],
-    [29,'3種類','Three notes','1万円、5千円、千円を1枚ずつ。計16,000円です。','One ¥10,000, one ¥5,000 and one ¥1,000 note add up to ¥16,000.'],
-    [39,'5枚','Five notes','千円札を3枚に増やすと計18,000円。レシートと照合します。','Three ¥1,000 notes, one ¥5,000 and one ¥10,000 make ¥18,000. Check the receipt.']
+    [16,'精算機','Dispenser','お札が出切ってから、ピースケの1,000円札を確認します。','Wait for the note to clear the slot. Check Piisuke’s ¥1,000 note.'],
+    [29,'3種類','Three notes','ピッピ、りんご、ピースケを1枚ずつ。計16,000円です。','One Pippi, one Ringo and one Piisuke note add up to ¥16,000.'],
+    [39,'5枚','Five notes','ピースケの千円札を3枚にすると計18,000円。レシートと照合します。','Three ¥1,000 notes, one ¥5,000 and one ¥10,000 make ¥18,000. Check the receipt.']
   ];
   let loading,waiting=false,desired=0;
   function chapter(){
@@ -76,7 +81,7 @@
       if(!window.CheckoutCashFilm && !document.querySelector('#pov-checkout[data-video]')){
         if(!loading)loading=new Promise((ok,bad)=>{
           const script=el('script',document.head);script.onload=ok;script.onerror=bad;
-          script.src='./cash-demo-media.js?v=04c';
+          script.src='./cash-demo-media.js?v=041a';
         });
         await loading;
         if(!window.CheckoutCashFilm)throw Error('missing demo');
@@ -89,7 +94,7 @@
   }
   let first=true;
   function card(i) {
-    const [value,,,jp]=cards[i],can=el('canvas');can.width=960;can.height=450;
+    const [value,tint,ink,jp,en,kind,species]=cards[i],can=el('canvas');can.width=960;can.height=450;
     const g=can.getContext('2d');
     const w=img.naturalWidth,h=img.naturalHeight;
     g.fillStyle='#fff1d8';g.fillRect(0,0,960,450);
@@ -99,7 +104,25 @@
     g.font='bold 75px sans-serif';
     g.fillText(String(value),167,124,199);
     g.fillText(String(value),808,392,185);
-    can.setAttribute('role','img');can.setAttribute('aria-label',jp+' ¥'+value.toLocaleString('en-US')+' · SAMPLE');
+    // The portrait name sits over the landscape, away from the numeral corners.
+    g.save();
+    const plaque=(x,y,w,h,r)=>{
+      g.beginPath();g.moveTo(x+r,y);
+      g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w-r,y+r,x+w,y+r);
+      g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w-r,y+h-r,x+w-r,y+h);
+      g.lineTo(x+r,y+h);g.quadraticCurveTo(x+r,y+h-r,x,y+h-r);
+      g.lineTo(x,y+r);g.quadraticCurveTo(x+r,y+r,x+r,y);g.closePath();
+    };
+    g.fillStyle=tint;g.strokeStyle=ink;g.lineWidth=2.6;
+    plaque(68,329,210,64,14);g.fill();g.stroke();
+    g.lineWidth=1;plaque(73,334,200,54,12);g.stroke();
+    g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';
+    g.font='bold 37px "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP","Noto Sans CJK JP",serif';
+    const glyphs=Array.from(jp);
+    glyphs.forEach((letter,n)=>g.fillText(letter,173+(n-(glyphs.length-1)/2)*40,361));
+    g.restore();
+    can.setAttribute('role','img');
+    can.setAttribute('aria-label',t(jp+'（'+kind+'）',en+' · '+species)+' ¥'+value.toLocaleString('en-US')+' · SAMPLE');
     return can;
   }
   function launch(many){
@@ -111,17 +134,25 @@
     badge.textContent=t('練習用・円','PRACTICE · JPY');
     hint.textContent=t('金種を混ぜた見本を読み取ります。札の数字と枚数を確かめて、レシートと照合してください。','Read a mixed batch. Check each value and quantity before comparing with the receipt.');
     row.replaceChildren();actions.replaceChildren();
-    cards.forEach(([value,,,jp,english],i)=>{
+    cards.forEach(([value,,,jp,english,kind,species],i)=>{
       const item=el('div',row);
       const note=el('button',item);
       note.type='button';note.style.cssText='display:block;padding:0;background:none;border:0;width:100%';
       note.setAttribute('aria-label',t(jp+'のお札を拡大','Enlarge '+english+' note'));
       note.append(card(i));note.onclick=()=>{
-        zoomTitle.textContent=t('どうぶつ銀行券　'+jp,'Animal Bank · '+english)+'  ¥'+value.toLocaleString('en-US');
+        zoomTitle.textContent=t(jp+'（'+kind+'）',english+' · '+species)+'  ¥'+value.toLocaleString('en-US');
         view.replaceChildren(card(i));view.firstChild.style.cssText='width:100%;display:block;margin:12px auto';
         close.textContent=t('閉じる','Close');zoom.showModal();
       };
-      el('span',item).textContent=t(jp,['Pippi','Mini dachshund','Java sparrow'][i])+' · ¥'+value.toLocaleString('en-US');
+      const name=el('strong',item);
+      name.style.cssText='display:block;margin-top:8px;font-size:16px;text-align:center';
+      name.textContent=t(jp,english);
+      const animal=el('small',item);
+      animal.style.cssText='display:block;font-size:clamp(10px,2.6vw,14px);line-height:1.55;text-align:center;color:#466259';
+      animal.textContent=t(kind,species);
+      const amount=el('span',item);
+      amount.style.cssText='margin-top:3px;font-size:14px';
+      amount.textContent='¥'+value.toLocaleString('en-US');
     });
     const filmBtn=el('button',actions,'btn btn-secondary');filmBtn.id='cash-demo';filmBtn.type='button';
     filmBtn.textContent=t('▶ 操作動画を見る（51秒）','▶ Watch demo (51s)');filmBtn.onclick=showFilm;
