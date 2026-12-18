@@ -1,91 +1,68 @@
-# 買い物レコード / Shopping Record v0.4.1
+# かごピコ / KagoPico
 
-[操作動画を再生（51秒）](https://suzukings.github.io/grocery-checkout-record/?lang=ja&v=041a#cash-demo) · [紙幣を数える](https://suzukings.github.io/grocery-checkout-record/?lang=ja&v=041a#animal-notes) · [レシートを検算](https://suzukings.github.io/grocery-checkout-record/?lang=ja&market=jp#receipt-lab) · [English demo](https://suzukings.github.io/grocery-checkout-record/?lang=en&v=041a#cash-demo) · [US receipts](https://suzukings.github.io/grocery-checkout-record/?lang=en&market=us#receipt-lab)
+[はじめての方へ](https://suzukings.github.io/grocery-checkout-record/) · [使い方と動画ガイド](https://suzukings.github.io/grocery-checkout-record/#help) · [English](https://suzukings.github.io/grocery-checkout-record/?lang=en)
 
-スーパーで支払いを済ませたら、まずレシートと手元のお釣りを比べます。差が出たら、数量、値引き、現金と商品券の内訳を順に確認してください。撮影した値札や客側画面から読み取った内容は、原本を見ながら直せます。
+**2026-12-18 · v0.5.6 · suzukings**
 
-**試し方**　釣り皿の動画で2,070円を読み取り、10円玉を1枚除外します。確認して照合すると「10円不足」と出ます。紙幣の見本はピッピの1万円札、ミニチュアダックスの「りんご」の5千円札、文鳥の「ピースケ」の千円札です。「3種類を読み取る」で16,000円、「5枚で試す」で18,000円。手元の紙幣は広げてから数えてください。
+買ったもの、値引き、おつりを自分で確かめる、お買い物の練習用デモです。最初の写真を押すと28秒の動画が始まります。6つの場面から選べます。「動画の説明を読む」を押すと、音を出さずに手順を確認できます。
 
-**Try it in English** · Play the change tray example and exclude one ¥10 coin. The result should be ¥2,060 against ¥2,070 due. Look for a ¥10 shortfall. The notes feature Pippi the cat, Ringo the miniature dachshund and Piisuke the Java sparrow. The three-note and five-note demos use the same local image reader as the camera. The recording shows a Japanese session with chapter guidance in both languages.
+1. 「動画のサンプルで検算」で、皿とヨーグルトの購入数を確認します。
+2. 合計980円から50円引いて930円。1,000円を渡したときのおつりは70円です。
+3. 違いがあれば、まず個数、値引き、渡した金額を見直します。気になる箇所をお店の方と一緒に確認できます。
 
-| 実証計画 / Pilot | 説明 / Guide | 編集できる管理表 / Editable plan |
-|---|---|---|
-| 日本語 | [計画・検証手順](docs/ja/README.md) | [日本語版を開く](https://suzukings.github.io/grocery-checkout-record/docs/ja/) |
-| English | [Project plan and tests](docs/en/README.md) | [Open the English workbook page](https://suzukings.github.io/grocery-checkout-record/docs/en/) |
+日本のレジ練習と家計簿は日本円、米国のレシート検算は米ドルです。言語の切り替えで通貨は変わりません。カロリーは商品の栄養表示と個数を使った目安です。食品の記録から、実際に家に残っている量や鮮度を確定することはできません。
 
-## レシートの読み直し / Receipt review
+## 画面の色と紹介動画 / Colors and short film
 
-- 日本のスーパーと百貨店に加え、Walmart形式、米国スーパー、ABC Storesを想定したハワイのコンビニの見本を用意しました。社名は形式の参考を示しています。取引は架空で、ABC Storesの実際の印字様式は未確認です。
-- 原文を残し、見直す行を示し、修正を戻せます。印字された税額、クーポン、商品券、現金、お釣りを別々にチェックします。合計値だけでは、実際の受け渡しや値引きの適用条件を確定できません。
-- The receipt review supports yen and US dollars. It uses printed tax, keeps the original reading and flags lines to review. The five samples are illustrative. The ABC Stores layout has not been verified. This section exports CSV and stores only confirmed currency-specific summary data. It keeps US dollars separate from the household budget in yen.
-- 4形式の出力は円建ての買い物集計で使えます。日米レシートの再検算欄はCSVに対応します。サンプルは実際の家計や在庫に加算しません。
+画面上部の言語選択の左にあるパレットを押すと、画面の色を7色から選べます。色を押して「閉じる」で買い物に戻ります。選んだ色をこのブラウザに保存します。金額や記録、注意を示す色は変わりません。
 
-## 釣り皿・精算機のお釣り
+「紹介動画 0:48」の16秒付近は、2人がスマホをのぞき込む場面です。28秒付近の検算と34秒以降の前回比、カロリー、家計簿には、体験版を操作したときの画面を使っています。横向きでも動画の縦横比を保ちます。
 
-「釣り皿の動画」「精算機の動画」でカメラを使わずに試せます。見本の取引は会計チェックで選択中の取引とは別です。映像の解析結果はフレームごとに更新され、同じ紙幣を連続加算しません。
+Tap the palette next to the language picker, choose one of seven colors, then select Close. Your browser remembers your choice when storage is available. Amounts, saved transactions and warning colors stay the same.
 
-| 見本 | 支払いと会計 | 目視で確認する内容 |
-| --- | --- | --- |
-| 釣り皿 | 3,000円 − 930円 | 千円札2枚、50円玉1枚、10円玉2枚で2,070円。10円玉を1枚除外すると10円不足 |
-| 精算機 | 2,000円 − 1,000円 | 紙幣が出切ってから千円札1枚で1,000円 |
+In Our story, see the shopper and cashier check the phone together at 16 seconds. The receipt result at 28 seconds and the three summaries from 34 seconds use the demo’s own screens, shown straight on. Rotate your device to watch in landscape with the same 4∶5 picture.
 
-1. 自分の買い物は「レシートを取り込む」で印字内容を確認します。「自分のお釣りを数える」を開き、上部が対象のレシートであることを確認します。
-2. HTTPSで「ライブカメラを開始」を押すか、写真を撮る・写真を選ぶ・動画を選ぶのいずれかを使います。写真は20MB、動画は100MBまでです。カメラは音声を取得しません。
-3. 動画は「この画面で数える」で止めます。画像の番号と金種を確認し、必要なら修正・除外します。検出漏れは画像の該当箇所をタップするか手入力します。重なって隠れた紙幣は取り出して広げてください。
-4. 目視で確認したら「この金額をレシートと照合」を押します。複数回に分けて受け取るときは「この分を確定して次を数える」を押し、数えた現金を片付けて次の分だけを撮影します。誤って合算した場合は「直前の分を外す」で取り消せます。
+## 追加した見本
 
-検出対象は輪郭が分かれた長方形・円形です。紙幣は1,000・2,000・5,000・10,000の読み取れた数字を候補にします。初回は文字認識モデルの通信が必要です。硬貨は色や穴で5・10・50円を推定できる場合があります。ほかの硬貨も金種の手動選択に対応します。重なり、排出途中、強い傾きや反射、模様のある背景、紙片や値札の混入で見落としや誤検出があり得ます。真贋や紙幣の束の厚みは判別しません。見本は生成画像を用いた再現動画で、実店舗の認識精度は未評価です。
+[食品1%と日用品10%](https://suzukings.github.io/grocery-checkout-record/?case=food1#receipt-lab) · [減税前の同じ買い物](https://suzukings.github.io/grocery-checkout-record/?case=food8#receipt-lab)
 
-**English** Select either practice video or import your receipt, then choose **Count my change**. Use a live camera over HTTPS, a photo or a saved video. Freeze the frame and verify amounts. Spread stacked bills apart. Keep a reviewed batch only if more cash will be collected separately. Cameras and sample videos share the same local detector. Banknote OCR and coin colors give suggestions only.
+レシート画面で税込・税抜の内訳、購入日、1%・8%・10%を確認できます。対象額がなければ税額の再計算はできません。税率を品名だけで判定する機能はありません。読み取った品名と印字額を原本と照らし合わせてください。
 
-## カメラ体験
+## English
 
-「カメラ体験を開く」を押し、棚の値札・セルフレジ・有人レジ・レシート・お釣りから場面を選びます。「この画面を読み取る」を押すと映像を止め、枠内の画素を端末内で処理します。レジ画面とレシートを読み取ると、両方で読めた金額を比較します。OCRの原文と明細候補を確認・修正できます。
+Tap the photo under Start here for a 28-second tour. Choose one of six scenes or read the steps. Check the sample receipt to review prices, quantities, the ¥50 discount and ¥70 change. Review spending and nutrition in the sample basket. Japanese checkout practice and the ledger use yen. US receipt review uses dollars. Changing the display language keeps the selected currency.
 
-動画はAIで生成した写真調の素材に日本円の明細を組み込み、買い物客のスマホ視点を再現しています。お釣りでは画像上の紙幣・硬貨候補を表示します。金種の確認と合算は上部の「お釣りの紙幣と硬貨」から行います。OCRモデルは初回に読み込みます。
+Choose Our story for the revised 48-second film. In Receipt check compare the Japanese food tax samples. Printed tax and dates are preserved. Checking a tax amount requires its base. Review product names and tax eligibility yourself.
 
-## 試せること
+## 端末内の処理 / Privacy
 
-- 単品値引きと合計、クーポンの適用漏れ、実際のお釣りとの差、商品券と現金の併用、商品券の内訳が不明なケース。
-- 有人、セミセルフ、現金対応とキャッシュレス専用のフルセルフ、スマホ・カート、カメラ認識、退店時自動決済、RFIDの8方式を日英で練習。練習で作ったレシートを会計チェックに引き継げます。
-- 値札や、有人レジの自分側に出る画面を撮影または選択し、候補の商品名・単価・個数を直してレシートと比較。短いレジ動画は数フレームから読み取り候補を出します。税込・税抜、重量単価、会員価格や複数点条件は、確認できた情報で計算します。
-- スーパーへの入店、皿の値札、セルフレジ、有人レジ、レシートの検算を描いた、日英字幕付きのMP4動画。チャプターから見たい場面へ移動できます。
-- レシートのテキストを貼り付けて品目・金額を解析し、元のレシートと照合して必要な項目を修正。手入力も可能。
-- 写真・短い動画の認識はブラウザ内で処理します。初回の画像認識ではライブラリと日英モデルのダウンロードに通信が必要です。文字の貼り付け・手入力・収録サンプルも利用できます。
-- レシートにある現金・商品券・釣銭と、利用者が入力した実際の受け渡しの照合。値札やクーポンの適用条件・金額は利用者が確認して入力。
-- お釣りを撮影し、写真上の硬貨・札の候補の金種を目視で確認。枚数から受取額を集計し、レシートのお釣りと照合。写真を使わずに金種別の枚数を入れる方法も利用できます。
-- レシートの数量と実際に買った数量を照合。同じレシートテキストの再取り込みを検出し、確認した取引に紐づけて品目・在庫・食費を端末に記録。サンプルと自分の買い物は別に保存。
-- レシート下の「集計を保存・共有」で、商品名・数量・金額と小計・値引き・外税・レシート合計を Excel（.xlsx）、CSV、タブ区切りテキスト（.txt）、PDF に出力。端末がファイル共有に対応する形式は共有メニューから渡せます。その他の形式は保存し、ファイルアプリから AirDrop などで共有できます。
-- 記録した食費を月・年の予算に加算し、残額や超過額を表示します。食品は同名の商品が購入済みなら過去の購入点数を表示します。消費・廃棄による在庫の減算とカロリー集計は未実装です。
+公開ページを開くときは通信します。写真の解析と計算は端末内で実行します。ファイルの保存・共有は自分で操作してください。見本の画像と映像は再現です。表示された候補を目で確認してください。個人制作の体験版で、実際の決済機能はありません。特定の店舗やメーカーとの提携はありません。
 
-## このリポジトリの使い方 / Run from GitHub
+Loading this page requires a connection. OCR and arithmetic run on the device. Check all suggested amounts by eye. This independent demo uses simulated footage, makes no payments and is unaffiliated with retailers and equipment makers.
 
-`index.html` と同じ階層の JavaScript、CSS、動画データが配信版のソースです。ファイルをまとめて取得し、次のコマンドで起動します。カメラの使用時はHTTPSか同じ端末のlocalhostで開いてください。
+## ソースと検証 / Source and verification
 
-```sh
-python3 -m http.server 8080
-```
+[開発用ソース / Development files](./KagoPico_Dev_v0.5.6.zip) · [実行用 / Standalone HTML](./index.html)
 
-Open [localhost](http://localhost:8080/) for local testing. Use HTTPS for the phone camera. The media scripts contain embedded MP4 and WebP data. The recording loads on demand. Filenames with `pov-camera-` are legacy fragments. The current page reads `pov-checkout-media.js`.
+index.html は動画、ロゴ、OCRを含む単一の配布ファイルです。開発用ZIPに編集用ソース、回帰テスト、日英の操作説明、検証結果とライセンスをまとめました。両方を同じ場所に保存して次の手順を実行します。配布ファイルのデータを再利用し、同じ動画やOCRを二重に保存しません。
 
-- `animal-practice.js` で紙幣を描きます。`cash-vision.js` と `cash-check.js` は画像から輪郭と数字を読み、再確認と照合を行います。操作録画の章にある金額を認識結果に使いません。
-- `review-desk.js` と `review-desk.css` は原文、再計算、修正、重複防止と案内を担当します。`mobile-ocr.js` が画像の文字を読み取ります。
-- `node --test *.test.cjs` で公開版に含まれるテストを実行します。
+Place both files together. Node.js 24 can rebuild the demo with no downloads. The ZIP includes editable code, tests and documentation in docs/ja and docs/en. Run from a fresh working directory. The asset recovery script checks local file hashes before writing.
 
-## 映像の再生成 / Rebuild footage
+~~~sh
+unzip KagoPico_Dev_v0.5.6.zip
+cd app
+node scripts/restore-assets.cjs ../index.html
+node scripts/build-site.cjs
+cmp ../index.html dist/site/index.html
+node --test tests/*.test.cjs
+~~~
 
-Python 3、Pillow、NumPy、Noto Sans CJK、FFmpeg、ffprobe、Node.jsを使います。以下のコマンドで写真調の背景からレジの動画と28秒の案内を再生成します。フォントの既定の場所は `/usr/share/fonts/opentype/noto` です。
+The source README and QA.md describe the browser tests and limits. Tesseract.js and OCR data notices are included in the app and vendor/ocr. The name KagoPico is provisional.
 
-```sh
-python3 make-pov.py
-python3 make-story.py
-node video-credits.cjs --check pov-checkout.mp4 shop-tour.mp4
-```
+## 独自開発とライセンス / Code and licenses
 
-The sample videos carry the project handle **suzukings** and the repository URL. Camera inputs are processed locally. The first OCR run downloads a recognition model. The phone views were checked in Chromium and WebKit using recreated scenes. Real-store accuracy, physical cameras and AirDrop delivery still require device tests.
+現金払いのレシートは「レシート」→「現金の3つの金額だけ読む」を選びます。合計・預り・釣銭の欄は独自の画像処理で読み取ります。明細や複数の支払い方法は「写真」から。練習用・他通貨の疑いがある現金は集計から外します。真贋判定はできません。カメラや画像によって誤読があります。
 
-## 見本を設計したときの参照先 / Receipt references
+独自コードは [MIT License](./LICENSE) で無償公開します。自由な品名の読取などに使う Tesseract.js と学習データは Apache-2.0 で、付属部品には各ライセンスが適用されます。ロゴ、名称、映像や写真を含む素材は別扱いです。詳細は開発用ZIPの NOTICE.md とアプリ末尾の表示をご覧ください。
 
-[ヤオコー](https://www.yaoko-net.com/service/card/howtoread-receipt.html)の明細と税・ポイント欄、[三越伊勢丹](https://www.isetan.mistore.jp/common/service/usage_purchasehistory.html)の支払い情報、[大丸札幌店](https://www.daimaru.co.jp/sapporo/topics/campaign-178968.html)の番号例、[NECのセルフレジ](https://jpn.nec.com/nsi/ss/retail/products/neosarf-pos/function/self/)を参照しています。同一チェーンでも機種や店舗によって表示が変わります。
-
-The US samples draw on a [Walmart receipt example](https://truthinadvertising.org/wp-content/uploads/2024/11/Kahn-v-Walmart-Oct-2024-amended-complaint.pdf#page=6) and a [supermarket receipt example](https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/3494/CCS/2667046/Bills_Payable_CO_3.pdf#page=27). [ABC Stores](https://abcstores.com/gold-card/) describes receipt retention. Its exact receipt layout remains unconfirmed.
+Original code is free under the MIT License. The independent reader can run on its own. Run node scripts/build-amounts.cjs for dist/amounts.html. The full app includes general OCR and data under Apache-2.0 and additional upstream notices. Names, logos, photos and media are separate from the original code grant. See NOTICE.md.
